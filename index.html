@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flapjack Finder — America's Pancake-Fundraiser Directory</title>
+<meta name="description" content="Find pancake breakfasts and flapjack fundraisers near you across America. Discover community events, independent pancake houses, and America's Top 25 independent pancake institutions. Veteran-founded." />
+<style>
+  html,body{margin:0;padding:0;min-height:100%;background:#FBF1DC}
+  #root{min-height:100vh}
+  .ff-boot{font-family:'DM Mono',ui-monospace,monospace;color:#7a6150;display:grid;place-items:center;height:100vh;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react-dom": "https://esm.sh/react-dom@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.383.0?external=react"
+  }
+}
+</script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+</head>
+<body>
+<div id="root"><div class="ff-boot">Warming up the griddle…</div></div>
+<script type="text/babel" data-type="module" data-presets="react">
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  MapPin, Bell, Plus, Search, X, Calendar, Clock, Heart,
+  CheckCircle2, BadgeCheck, AlertCircle, Navigation, ExternalLink,
+  Leaf, Wheat, Crosshair, ChevronRight, Flame, Star, RefreshCw, Utensils,
+  Phone, Globe, Mail, Camera, MessageCircle
+} from "lucide-react";
+
+/* ----------------------------- styles ----------------------------- */
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+.ff{
+  --night:#221610; --night-2:#2C1D13; --night-3:#3A2718;
+  --gold:#CD7C2C; --syrup:#B5611E; --syrup-d:#7A3E12; --butter:#F4C24A;
+  --cream:#FBF1DC; --card:#FFFCF4; --batter:#FBF1DC;
+  --ink:#38271A; --jam:#A6273A; --leaf:#5C7A4A;
+  --muted:#B49A82; --line:rgba(56,39,26,.14); --line-2:rgba(56,39,26,.28);
+  background:var(--batter); color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif; line-height:1.5; min-height:100%;
+}
+.ff *{box-sizing:border-box}
+.ff h1,.ff h2,.ff h3,.ff .disp{font-family:'Fraunces',Georgia,serif;letter-spacing:-.01em;font-weight:700}
+.ff .mono{font-family:'DM Mono',monospace}
+.ff button{font-family:inherit;cursor:pointer}
+.ff a{color:inherit}
+
+/* buttons */
+.btn{border:2px solid var(--ink);border-radius:4px;font-weight:700;font-size:14px;
+  padding:13px 22px;display:inline-flex;align-items:center;gap:9px;transition:transform .08s ease;
+  letter-spacing:.02em}
+.btn:active{transform:translateY(2px)}
+.btn-pri{background:var(--gold);color:var(--ink);box-shadow:4px 4px 0 var(--syrup-d)}
+.btn-pri:hover{background:var(--butter)}
+.btn-pri:active{box-shadow:1px 1px 0 var(--syrup-d)}
+.btn-gho{background:var(--card);color:var(--ink)}
+.btn-gho:hover{background:#fff}
+.btn-out{background:transparent;color:var(--cream);border-color:rgba(251,241,220,.55)}
+.btn-out:hover{border-color:var(--gold);color:var(--butter)}
+.btn-sm{padding:9px 14px;font-size:12.5px;box-shadow:2px 2px 0 var(--syrup-d)}
+.up{text-transform:uppercase}
+
+/* header */
+.ff-hd{position:sticky;top:0;z-index:40;background:rgba(34,22,16,.92);
+  backdrop-filter:blur(8px);border-bottom:1px solid rgba(205,124,44,.4)}
+.ff-hd-in{max-width:1200px;margin:0 auto;padding:16px 26px;display:flex;align-items:center;gap:18px}
+.ff-logo{display:flex;flex-direction:column;line-height:.95;color:var(--cream)}
+.ff-logo .kick{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.32em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:3px}
+.ff-logo .name{font-family:'Fraunces',serif;font-weight:700;font-size:21px;letter-spacing:-.01em}
+.ff-logo .name em{font-style:normal;color:var(--gold)}
+.ff-nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+.ff-nav button{background:none;border:none;color:var(--muted);font-weight:600;font-size:12px;
+  letter-spacing:.13em;text-transform:uppercase;padding:9px 13px;border-radius:4px}
+.ff-nav button:hover{color:var(--cream)}
+.ff-nav .btn{color:var(--ink)}
+
+/* hero band */
+.ff-band{position:relative;background:
+   radial-gradient(120% 90% at 78% 12%,rgba(205,124,44,.16),transparent 55%),
+   radial-gradient(80% 70% at 10% 90%,rgba(166,39,58,.10),transparent 60%),
+   var(--night);
+  border-bottom:1px solid rgba(205,124,44,.35);overflow:hidden}
+.ff-band::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(251,241,220,.05) 1px,transparent 1px);
+  background-size:26px 26px;opacity:.5}
+.ff-hero{position:relative;z-index:1;max-width:1200px;margin:0 auto;
+  padding:64px 26px 30px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.ff-eyebrow{display:flex;align-items:center;gap:12px;font-family:'DM Mono',monospace;
+  font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
+.ff-eyebrow .rule{width:46px;height:1px;background:var(--gold)}
+.ff-hero h1{font-size:clamp(46px,6.6vw,82px);line-height:.92;color:var(--cream);
+  font-weight:600;margin:0 0 22px}
+.ff-hero h1 em{font-style:normal;color:var(--gold)}
+.ff-lede{font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:19px;
+  line-height:1.5;color:#D8C4AC;max-width:34ch;margin:0 0 22px}
+.ff-meta{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 30px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ff-meta b{color:var(--cream);font-weight:500}
+.ff-meta .dot{width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.ff-cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.ff-near{font-size:15px;padding:15px 26px}
+.ff-listbox{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  width:100%;max-width:480px;border:1.5px solid rgba(205,124,44,.6);border-radius:5px;
+  padding:15px 20px;background:rgba(205,124,44,.06);color:var(--cream);text-align:left;
+  font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.ff-listbox:hover{background:rgba(205,124,44,.14);border-color:var(--gold)}
+.ff-listbox b{color:var(--gold);font-weight:500}
+
+/* scroll cue */
+.ff-scroll{position:relative;z-index:1;text-align:center;padding:6px 0 34px;
+  font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.34em;color:var(--muted);text-transform:uppercase}
+.ff-scroll::after{content:"";display:block;width:1px;height:34px;margin:12px auto 0;
+  background:linear-gradient(var(--gold),transparent)}
+
+/* poster card (the "cover") */
+.ff-poster{position:relative;width:100%;max-width:376px;justify-self:end;aspect-ratio:5/7;
+  background:var(--butter);border:2px solid var(--ink);border-radius:3px;
+  box-shadow:14px 18px 0 rgba(0,0,0,.32);padding:26px 24px;display:flex;flex-direction:column;
+  color:var(--ink)}
+.ff-poster .pbar{display:flex;align-items:center;justify-content:center;gap:9px;
+  font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+  padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.ff-poster .ptitle{font-family:'Fraunces',serif;font-weight:900;line-height:.86;
+  font-size:clamp(34px,5.4vw,52px);margin:18px 0 4px;text-transform:uppercase;letter-spacing:-.02em}
+.ff-poster .psub{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--syrup-d)}
+.ff-poster .pill{flex:1;display:flex;align-items:center;justify-content:center;margin:6px 0}
+.ff-poster .pfoot{border-top:2px solid var(--ink);padding-top:13px}
+.ff-poster .pfoot .big{font-family:'Fraunces',serif;font-weight:700;font-size:15px;line-height:1.15}
+.ff-poster .pfoot .sm{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--syrup-d);margin-top:4px}
+.ff-flagtag{position:absolute;top:-13px;right:22px;background:var(--jam);color:var(--cream);
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  padding:6px 11px;border:2px solid var(--ink);border-radius:3px;box-shadow:3px 3px 0 var(--syrup-d)}
+
+/* stat strip */
+.ff-strip{max-width:1200px;margin:34px auto 0;padding:0 26px;display:flex;gap:0;flex-wrap:wrap}
+.ff-stat{flex:1;min-width:150px;padding:18px 20px;border:1.5px solid var(--ink);border-right:none;background:var(--card)}
+.ff-stat:first-child{border-radius:6px 0 0 6px}
+.ff-stat:last-child{border-right:1.5px solid var(--ink);border-radius:0 6px 6px 0}
+.ff-stat b{font-family:'Fraunces',serif;font-weight:700;font-size:30px;display:block;line-height:1;color:var(--syrup-d)}
+.ff-stat span{font-size:11px;color:#6b5240;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+
+/* layout */
+.ff-main{max-width:1200px;margin:0 auto;padding:38px 26px 64px;display:grid;grid-template-columns:268px 1fr;gap:30px;align-items:start}
+
+/* filter rail */
+.ff-rail{position:sticky;top:88px;background:var(--card);border:1.5px solid var(--ink);
+  border-radius:8px;padding:20px;box-shadow:5px 5px 0 rgba(56,39,26,.12)}
+.ff-rail h3{font-size:17px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.ff-search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line-2);
+  border-radius:6px;padding:9px 11px;background:#fff;margin-bottom:18px}
+.ff-search input{border:none;outline:none;width:100%;font-size:14px;background:none;color:var(--ink)}
+.ff-flabel{font-family:'DM Mono',monospace;font-size:10.5px;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--syrup-d);margin:16px 0 9px}
+.ff-loc{width:100%;border:1.5px solid var(--line-2);border-radius:6px;padding:10px 12px;
+  font-size:13px;background:#fff;color:var(--ink);font-family:inherit}
+.ff-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ff-chip{font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:4px;
+  border:1.5px solid var(--line-2);background:#fff;color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+.ff-chip[data-on="true"]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.ff-range{width:100%;accent-color:var(--gold);margin-top:4px}
+.ff-clear{margin-top:18px;width:100%;justify-content:center}
+
+/* results head */
+.ff-rhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.ff-rhead h2{font-size:26px;margin:0}
+.ff-rhead .sub{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6b5240}
+
+/* map */
+.ff-mapwrap{border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin-bottom:28px;
+  background:#F3E2BE;box-shadow:5px 5px 0 rgba(56,39,26,.12)}
+.ff-maptop{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;
+  border-bottom:1.5px solid var(--ink);background:var(--card)}
+.ff-maptop b{font-family:'Fraunces',serif;font-weight:700;font-size:15px}
+.ff-maptop .leg{display:flex;gap:16px;font-size:11px;font-family:'DM Mono',monospace;color:#6b5240}
+.ff-leg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;border:1.5px solid var(--ink);vertical-align:middle}
+.ff-map svg{display:block;width:100%;height:auto}
+.ff-pin{cursor:pointer;transition:transform .12s ease}
+.ff-pin:hover{transform:translateY(-2px)}
+
+/* ticket cards */
+.ff-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.ff-tk{position:relative;background:var(--card);border:1.5px solid var(--ink);border-radius:4px;
+  padding:20px 20px 16px;box-shadow:5px 5px 0 rgba(56,39,26,.12);cursor:pointer;
+  transition:transform .1s ease,box-shadow .1s ease;overflow:hidden;display:flex;flex-direction:column}
+.ff-tk:hover{transform:translateY(-3px);box-shadow:7px 8px 0 rgba(56,39,26,.16)}
+.ff-tk-perf{position:absolute;left:-7px;top:0;bottom:0;width:14px;
+  background:radial-gradient(circle at -1px 7px,var(--batter) 6px,transparent 6.5px) repeat-y;background-size:14px 16px}
+.ff-tk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ff-cause{font-family:'DM Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--syrup-d)}
+.ff-tk h3{font-size:20px;margin:3px 0 4px;line-height:1.05}
+.ff-org{font-size:13px;color:#6b5240;margin:0 0 13px}
+.ff-meta-l{display:flex;flex-direction:column;gap:6px;font-size:13px;margin-bottom:12px}
+.ff-meta-l div{display:flex;align-items:center;gap:8px;color:#4a3525}
+.ff-meta-l svg{flex:0 0 auto;color:var(--syrup)}
+.ff-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px}
+.ff-tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;background:rgba(56,39,26,.06);display:inline-flex;align-items:center;gap:4px}
+.ff-tk-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--line-2);padding-top:12px;margin-top:auto}
+.ff-price{font-family:'Fraunces',serif;font-weight:700;font-size:19px}
+.ff-price small{font-weight:400;font-size:11px;color:#6b5240;font-family:'Inter'}
+.ff-dist{font-family:'DM Mono',monospace;font-size:12px;color:var(--syrup-d);display:flex;align-items:center;gap:4px}
+.ff-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:4px;border:1.5px solid;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.ff-badge.v{color:var(--leaf);border-color:var(--leaf);background:rgba(92,122,74,.1)}
+.ff-badge.u{color:var(--syrup-d);border-color:var(--syrup-d);background:rgba(181,97,30,.1)}
+
+/* empty */
+.ff-empty{grid-column:1/-1;text-align:center;padding:52px 20px;color:#6b5240;border:1.5px dashed var(--line-2);border-radius:8px}
+.ff-empty h3{font-size:22px;color:var(--ink);margin:0 0 6px}
+
+/* modal */
+.ff-ov{position:fixed;inset:0;background:rgba(20,12,8,.62);backdrop-filter:blur(3px);z-index:60;
+  display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
+.ff-modal{background:var(--card);border:2px solid var(--ink);border-radius:8px;max-width:560px;width:100%;
+  box-shadow:10px 12px 0 rgba(0,0,0,.32);overflow:hidden;margin:auto 0}
+.ff-mhd{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;
+  border-bottom:1.5px solid var(--ink);background:var(--night)}
+.ff-mhd h2{font-size:21px;margin:0;color:var(--cream)}
+.ff-x{border:1.5px solid rgba(251,241,220,.4);background:transparent;color:var(--cream);
+  border-radius:5px;width:34px;height:34px;display:grid;place-items:center}
+.ff-x:hover{background:var(--jam);border-color:var(--jam)}
+.ff-mbody{padding:24px}
+
+/* detail */
+.ff-det-cause{font-family:'DM Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--syrup-d)}
+.ff-det h2{font-size:28px;margin:5px 0 2px}
+.ff-det-org{color:#6b5240;margin:0 0 16px}
+.ff-det-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.ff-det-cell{border:1.5px solid var(--line-2);border-radius:6px;padding:12px 14px;background:#fff}
+.ff-det-cell .k{font-family:'DM Mono',monospace;font-size:10.5px;text-transform:uppercase;color:#7a6150;letter-spacing:.08em}
+.ff-det-cell .val{font-weight:600;font-size:15px;margin-top:3px;display:flex;align-items:center;gap:6px}
+.ff-prog{height:11px;border-radius:6px;background:rgba(56,39,26,.1);overflow:hidden;border:1.5px solid var(--ink)}
+.ff-prog>i{display:block;height:100%;background:var(--gold)}
+.ff-det-menu{background:var(--batter);border:1.5px solid var(--line-2);border-radius:6px;padding:14px 16px;margin:16px 0;font-size:14px}
+.ff-contact{border:1.5px solid var(--line-2);border-radius:6px;padding:13px 15px;margin:16px 0 4px;background:#fff}
+.ff-contact .ct{font-family:'DM Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:#7a6150;margin-bottom:9px}
+.ff-contact .crow{display:flex;align-items:center;gap:9px;font-size:14px;margin-top:8px;color:#4a3525}
+.ff-contact .crow:first-of-type{margin-top:0}
+.ff-contact a{color:var(--syrup-d);font-weight:600;text-decoration:none}
+.ff-contact a:hover{text-decoration:underline}
+.ff-claim{background:rgba(181,97,30,.08);border:1.5px dashed var(--syrup-d);border-radius:6px;padding:13px 15px;font-size:13px;display:flex;gap:10px;align-items:flex-start;margin-top:6px}
+
+/* forms */
+.ff-field{margin-bottom:14px}
+.ff-field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.ff-field input,.ff-field select,.ff-field textarea{width:100%;border:1.5px solid var(--line-2);
+  border-radius:6px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);outline:none}
+.ff-field input:focus,.ff-field select:focus,.ff-field textarea:focus{border-color:var(--gold)}
+.ff-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ff-sect{font-family:'Fraunces',serif;font-weight:700;font-size:16px;margin:24px 0 13px;
+  padding-top:18px;border-top:1.5px solid var(--line);display:flex;align-items:center;gap:8px}
+.ff-sect:first-child{border-top:none;padding-top:0;margin-top:0}
+.ff-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.ff-checkrow{display:flex;gap:18px;flex-wrap:wrap}
+
+/* calculator */
+.ff-calc{background:var(--batter);border:1.5px solid var(--ink);border-radius:8px;padding:16px}
+.ff-calc-in{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.ff-calc table{width:100%;border-collapse:collapse;font-size:13px}
+.ff-calc td{padding:7px 0;border-bottom:1px dashed var(--line-2)}
+.ff-calc td:last-child{text-align:right;font-family:'DM Mono',monospace}
+.ff-calc-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.ff-calc-sum>div{border:1.5px solid var(--ink);border-radius:6px;padding:10px;text-align:center;background:var(--card)}
+.ff-calc-sum b{font-family:'Fraunces',serif;font-weight:700;font-size:22px;display:block}
+.ff-calc-sum span{font-size:10px;font-family:'DM Mono',monospace;text-transform:uppercase;color:#6b5240;letter-spacing:.06em}
+.ff-net-pos{color:var(--leaf)} .ff-net-neg{color:var(--jam)}
+
+/* checklist */
+.ff-cl-group{margin-bottom:14px}
+.ff-cl-group>p{font-family:'DM Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--syrup-d);margin:0 0 8px}
+.ff-cl-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:13.5px;cursor:pointer}
+.ff-cl-item:hover{background:rgba(56,39,26,.05)}
+.ff-cl-box{width:20px;height:20px;border:1.5px solid var(--ink);border-radius:5px;flex:0 0 auto;display:grid;place-items:center;background:#fff}
+.ff-cl-item[data-done="true"]{color:#9a8676;text-decoration:line-through}
+.ff-cl-item[data-done="true"] .ff-cl-box{background:var(--leaf);border-color:var(--leaf)}
+
+/* America's Top 10 ranked section */
+.ff-top{max-width:1200px;margin:0 auto;padding:48px 26px 6px}
+.ff-top-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.ff-top-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--syrup-d);display:flex;align-items:center;gap:10px}
+.ff-top-eyebrow .rule{width:34px;height:1px;background:var(--syrup)}
+.ff-top-head h2{font-size:clamp(26px,3.6vw,40px);margin:10px 0 0;max-width:20ch;line-height:1.02}
+.ff-top-head p{margin:0;font-size:13.5px;color:#6b5240;max-width:42ch;line-height:1.5}
+.ff-top-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.ff-rank{display:flex;gap:16px;background:var(--card);border:1.5px solid var(--ink);border-radius:8px;padding:18px 20px;box-shadow:4px 4px 0 rgba(56,39,26,.12)}
+.ff-rank-no{font-family:'Fraunces',serif;font-weight:900;font-size:44px;line-height:.78;color:var(--gold);flex:0 0 auto;width:52px}
+.ff-rank-body{flex:1;min-width:0}
+.ff-rank-name{font-family:'Fraunces',serif;font-weight:700;font-size:19px;line-height:1.05}
+.ff-rank-loc{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--syrup-d);margin:2px 0 8px}
+.ff-rank-claim{font-size:13.5px;color:#4a3525;line-height:1.45}
+.ff-rank-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center}
+.ff-indie{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--leaf);border:1.5px solid var(--leaf);background:rgba(92,122,74,.1);border-radius:4px;padding:3px 8px}
+.ff-rank-sig{font-size:11px;font-weight:600;background:rgba(56,39,26,.06);border-radius:4px;padding:3px 8px}
+.ff-rank-web{font-family:'DM Mono',monospace;font-size:11px;color:var(--syrup-d)}
+.ff-top-note{font-size:11.5px;color:#7a6150;margin:16px 0 0;font-family:'DM Mono',monospace}
+.ffpin-star{background:#FFFCF4}
+.ffpin-star span{font-size:13px}
+@media(max-width:760px){.ff-top-grid{grid-template-columns:1fr}}
+
+/* subscribe form */
+.ff-muted{color:#7a6150;font-weight:400;font-size:12px}
+.ff-loc-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--card);border-radius:6px;padding:10px 16px;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer}
+.ff-loc-btn:hover{background:#fff}
+.ff-loc-set{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:12.5px;color:var(--leaf);font-weight:600}
+.ff-causegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px}
+.ff-causeitem,.ff-freqitem{display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer;color:var(--ink);background:none;border:none;text-align:left;padding:3px 0;font-family:inherit}
+.ff-freq{display:flex;flex-direction:column;gap:9px}
+.ff-radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--gold);flex:0 0 auto;display:grid;place-items:center;transition:background .12s ease}
+.ff-causeitem[data-on="true"] .ff-radio,.ff-freqitem[data-on="true"] .ff-radio{background:var(--gold)}
+.ff-causeitem[data-on="true"] .ff-radio::after,.ff-freqitem[data-on="true"] .ff-radio::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.ff-causeitem[data-on="true"],.ff-freqitem[data-on="true"]{color:var(--syrup-d);font-weight:600}
+@media(max-width:560px){.ff-causegrid{grid-template-columns:1fr}}
+
+/* founder & mission */
+.ff-mission{position:relative;background:
+   radial-gradient(120% 90% at 80% 10%,rgba(205,124,44,.15),transparent 55%),
+   radial-gradient(80% 70% at 8% 92%,rgba(166,39,58,.10),transparent 60%),
+   var(--night);
+  border-top:1px solid rgba(205,124,44,.35)}
+.ff-mission::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(251,241,220,.05) 1px,transparent 1px);background-size:26px 26px;opacity:.5}
+.ff-mission-in{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:66px 26px}
+.ff-mission-eyebrow{display:flex;align-items:center;gap:11px;font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:22px}
+.ff-mission-eyebrow .rule{width:40px;height:1px;background:var(--gold)}
+.ff-mission h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(29px,4.4vw,46px);line-height:1.02;color:var(--cream);margin:0 0 26px;max-width:18ch}
+.ff-mission p{font-size:17px;line-height:1.7;color:#D8C4AC;margin:0 0 20px;max-width:64ch}
+.ff-mission-lead{font-family:'Fraunces',serif;font-style:italic;font-size:21px;color:var(--cream)!important;margin:28px 0!important}
+.ff-mission-lead em{font-style:normal;color:var(--gold)}
+.ff-mission-tag{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(20px,2.6vw,27px);color:var(--cream);margin:34px 0 26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.25}
+.ff-mission .ff-vet{margin:0}
+
+/* community forum */
+.ff-comm{max-width:1200px;margin:0 auto;padding:50px 26px 8px}
+.ff-comm-head{margin-bottom:24px}
+.ff-comm-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--syrup-d);display:flex;align-items:center;gap:10px}
+.ff-comm-eyebrow .rule{width:34px;height:1px;background:var(--syrup)}
+.ff-comm-head h2{font-size:clamp(26px,3.4vw,38px);margin:9px 0 4px}
+.ff-comm-head p{margin:0;font-size:13.5px;color:#6b5240;max-width:58ch}
+.ff-comm-grid{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
+.ff-postbox{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:18px;box-shadow:4px 4px 0 rgba(56,39,26,.12);position:sticky;top:88px}
+.ff-postbox h3{font-size:16px;margin:0 0 12px}
+.ff-photo-drop{border:1.5px dashed var(--line-2);border-radius:8px;padding:13px;text-align:center;font-size:12.5px;color:#7a6150;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.ff-photo-drop:hover{border-color:var(--gold);color:var(--syrup-d)}
+.ff-photo-prev{width:100%;border-radius:8px;border:1.5px solid var(--ink);margin-top:8px;display:block}
+.ff-feed{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ff-post{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 rgba(56,39,26,.12)}
+.ff-post-img{width:100%;display:block;border-bottom:1.5px solid var(--ink);aspect-ratio:4/3;object-fit:cover;background:var(--batter)}
+.ff-post-body{padding:14px 16px}
+.ff-post-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ff-avatar{width:32px;height:32px;border-radius:50%;background:var(--butter);border:1.5px solid var(--ink);display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:700;font-size:14px;color:var(--ink);flex:0 0 auto}
+.ff-post-name{font-weight:700;font-size:13.5px;line-height:1.1}
+.ff-post-time{font-family:'DM Mono',monospace;font-size:10.5px;color:#7a6150;margin-top:1px}
+.ff-post-text{font-size:13.5px;color:#4a3525;line-height:1.45}
+.ff-comm-note{font-size:11.5px;color:#7a6150;margin-top:14px;font-family:'DM Mono',monospace;line-height:1.5}
+@media(max-width:860px){.ff-comm-grid{grid-template-columns:1fr}.ff-postbox{position:static}.ff-feed{grid-template-columns:1fr}}
+
+/* footer links + policy */
+.ff-foot-links{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:18px 0 4px}
+.ff-foot-links a,.ff-foot-links button{color:var(--gold);font-weight:600;font-size:13px;background:none;border:none;cursor:pointer;text-decoration:none;font-family:inherit}
+.ff-foot-links a:hover,.ff-foot-links button:hover{text-decoration:underline}
+.ff-foot-disc{max-width:780px;margin:14px auto 0;font-size:11.5px;line-height:1.65;color:#9a8676}
+.ff-policy{font-size:13.5px;line-height:1.6;color:#4a3525}
+.ff-policy h3{font-size:15px;margin:20px 0 7px}
+.ff-policy h3:first-of-type{margin-top:8px}
+.ff-policy p{margin:0 0 11px}
+.ff-policy .eff{font-family:'DM Mono',monospace;font-size:11px;color:#7a6150;text-transform:uppercase;letter-spacing:.06em}
+.ff-policy a{color:var(--syrup-d);font-weight:600}
+
+/* toast */
+.ff-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:80;background:var(--night);
+  color:var(--cream);padding:14px 22px;border-radius:6px;display:flex;align-items:center;gap:10px;
+  font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);border:2px solid var(--gold)}
+
+/* footer */
+.ff-foot{background:var(--night);color:var(--muted);padding:34px 26px;text-align:center;
+  font-size:13px;border-top:1px solid rgba(205,124,44,.35)}
+.ff-foot .fline{font-family:'Fraunces',serif;font-style:italic;font-size:18px;color:var(--cream);margin-bottom:10px}
+.ff-foot .fline b{color:var(--gold);font-style:normal}
+.ff-vet{display:inline-flex;align-items:center;gap:9px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(205,124,44,.45);border-radius:6px;padding:8px 16px;margin-bottom:18px}
+
+/* real interactive map (leaflet) */
+.ff-maptop{flex-wrap:wrap;gap:10px}
+.ff-maptoggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ff-mtog{font-size:12px;font-weight:600;padding:6px 11px;border-radius:5px;border:1.5px solid var(--line-2);background:#fff;color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ff-mtog[data-on="true"]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.ff-mtog .sw{width:10px;height:10px;border-radius:50%;border:1.5px solid #38271A;flex:0 0 auto}
+.ff-mapnear{font-size:12px;font-weight:700;padding:7px 13px;border-radius:5px;border:2px solid var(--ink);background:var(--gold);color:var(--ink);display:inline-flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--syrup-d);cursor:pointer}
+.ff-mapnear:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--syrup-d)}
+.ff-leaflet{height:500px;width:100%;background:#e7ecdf;position:relative;z-index:0}
+.ff-maploading{position:absolute;inset:0;display:grid;place-items:center;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6b5240;background:#e7ecdf;z-index:5}
+.leaflet-div-icon.ffpin-wrap{background:transparent;border:none}
+.ffpin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #38271A;display:grid;place-items:center;box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.ffpin span{transform:rotate(45deg);font-size:14px;line-height:1}
+.ffpin-green{background:#5C7A4A}.ffpin-gold{background:#CD7C2C}.ffpin-jam{background:#A6273A}
+.leaflet-popup-content-wrapper{border-radius:8px;border:1.5px solid #38271A;box-shadow:4px 4px 0 rgba(56,39,26,.2)}
+.leaflet-popup-content{margin:13px 15px;font-family:'Inter',sans-serif;min-width:178px}
+.ffpop-type{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7A3E12}
+.ffpop-name{font-family:'Fraunces',serif;font-weight:700;font-size:16px;margin:3px 0 2px;color:#38271A;line-height:1.1}
+.ffpop-org{font-size:12.5px;color:#6b5240;margin-bottom:6px}
+.ffpop-meta{font-size:12.5px;color:#4a3525;margin-top:3px}
+.ffpop-meta a{color:#7A3E12;font-weight:600;text-decoration:none}
+.ffpop-meta a:hover{text-decoration:underline}
+.ffpop-btn{margin-top:11px;width:100%;border:2px solid #38271A;border-radius:5px;background:#CD7C2C;color:#38271A;font-weight:700;font-size:12.5px;padding:7px;cursor:pointer;font-family:'Inter',sans-serif}
+.ffpop-btn:hover{background:#F4C24A}
+
+/* pancake houses — dark "live list" */
+.ff-houses-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:40px 0 14px;flex-wrap:wrap}
+.ff-houses-head h2{font-size:25px;margin:0}
+.ff-houses-head p{margin:6px 0 0;font-size:13.5px;color:#6b5240;max-width:60ch;line-height:1.5}
+.ff-houses{background:var(--night);border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;box-shadow:5px 5px 0 rgba(56,39,26,.16)}
+.ff-h-bar{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid rgba(205,124,44,.28)}
+.ff-h-live{display:flex;align-items:center;gap:10px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.ff-h-pulse{width:8px;height:8px;border-radius:50%;background:var(--leaf);animation:ffpulse 2s infinite}
+@keyframes ffpulse{0%{box-shadow:0 0 0 0 rgba(92,122,74,.55)}70%{box-shadow:0 0 0 7px rgba(92,122,74,0)}100%{box-shadow:0 0 0 0 rgba(92,122,74,0)}}
+.ff-refresh{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1.5px solid rgba(251,241,220,.4);color:var(--cream);border-radius:5px;padding:7px 13px;font-size:12px;font-weight:600;letter-spacing:.03em}
+.ff-refresh:hover{border-color:var(--gold);color:var(--butter)}
+.ff-h-row{width:100%;text-align:left;background:none;border:none;display:flex;align-items:center;gap:16px;padding:14px 18px;border-bottom:1px solid rgba(251,241,220,.07);transition:background .12s ease;cursor:pointer}
+.ff-h-row:hover{background:rgba(205,124,44,.08)}
+.ff-h-tag{flex:0 0 150px;font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--gold);line-height:1.4}
+.ff-h-mid{flex:1;min-width:0}
+.ff-h-name{color:var(--cream);font-weight:600;font-size:15px;display:flex;align-items:center;gap:9px}
+.ff-h-name .bv{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--butter);border-radius:3px;padding:2px 6px;font-weight:700}
+.ff-h-sig{color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ff-h-meta{flex:0 0 auto;text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:#CDB89E;display:flex;align-items:center;gap:13px;white-space:nowrap}
+.ff-h-open{display:inline-flex;align-items:center;gap:5px}
+.ff-h-open i{width:7px;height:7px;border-radius:50%;background:var(--leaf);display:inline-block}
+.ff-h-open.closed{color:#8c7860}.ff-h-open.closed i{background:#8c7860}
+.ff-h-price{color:var(--butter)}
+.ff-h-detail{padding:2px 18px 16px 184px;color:#D8C4AC;font-size:13px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(251,241,220,.07)}
+.ff-h-detail .drow{display:flex;gap:8px;align-items:flex-start;margin-top:9px}
+.ff-h-detail a{color:var(--gold);font-weight:600;text-decoration:underline}
+@media(max-width:640px){
+  .ff-h-tag{flex-basis:104px}
+  .ff-h-meta{gap:9px;font-size:11px}
+  .ff-h-detail{padding-left:18px}
+  .ff-h-sig{display:none}
+}
+
+@media(max-width:920px){
+  .ff-hero{grid-template-columns:1fr;gap:30px;padding-top:48px}
+  .ff-poster{order:-1;max-width:300px;justify-self:start}
+  .ff-main{grid-template-columns:1fr}
+  .ff-rail{position:static}
+  .ff-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .ff-nav button:not(.btn){display:none}
+  .ff-det-grid,.ff-row2,.ff-calc-in,.ff-calc-sum{grid-template-columns:1fr}
+}
+`;
+
+/* ----------------------------- data ----------------------------- */
+const CAUSES = ["Fire & EMS","Animals","Schools & PTA","Scouts","Church & Faith",
+  "Veterans","Health","Food security","Community","Environment"];
+const FORMATS = ["All-you-can-eat","Plated breakfast","Takeaway","Drive-thru"];
+
+const EVENTS = [
+  {id:1,name:"Firehouse Flapjack Breakfast",org:"Burlington Volunteer Fire Dept.",cause:"Fire & EMS",city:"Burlington",state:"VT",lat:44.48,lon:-73.21,date:"2026-06-27",start:"7:30 AM",end:"11:00 AM",price:10,format:"All-you-can-eat",gf:true,vegan:false,menu:"Buttermilk stacks, real Vermont maple syrup, link sausage, coffee & OJ.",source:"submitted",verified:true,goal:6000,raised:3850,link:"#",phone:"(802) 555-0017",email:"info@burlingtonvoluntee.org",website:"burlingtonvolunteerfired.org"},
+  {id:2,name:"Kiwanis Pancake Day",org:"Kiwanis Club of Austin",cause:"Community",city:"Austin",state:"TX",lat:30.27,lon:-97.74,date:"2026-07-04",start:"8:00 AM",end:"12:00 PM",price:8,format:"Plated breakfast",gf:false,vegan:true,menu:"Classic & blueberry pancakes, fruit, bacon, bottomless coffee.",source:"aggregated",verified:false,goal:10000,raised:2100,link:"#",phone:"(512) 555-0024",email:"info@kiwanisclubofausti.org",website:"kiwanisclubofaustin.org"},
+  {id:3,name:"Pancakes for Paws",org:"Rose City Animal Shelter",cause:"Animals",city:"Portland",state:"OR",lat:45.52,lon:-122.68,date:"2026-06-28",start:"9:00 AM",end:"1:00 PM",price:12,format:"All-you-can-eat",gf:true,vegan:true,menu:"Vegan oat pancakes available, berry compote, plant sausage, adoptable pups on site.",source:"submitted",verified:true,goal:8000,raised:6400,link:"#",phone:"(503) 555-0031",email:"info@rosecityanimalshel.org",website:"rosecityanimalshelter.org"},
+  {id:4,name:"Troop 88 Pancake Jamboree",org:"Scout Troop 88",cause:"Scouts",city:"Denver",state:"CO",lat:39.74,lon:-104.99,date:"2026-07-11",start:"7:00 AM",end:"10:30 AM",price:7,format:"Plated breakfast",gf:false,vegan:false,menu:"Scout-flipped flapjacks, sausage, hot chocolate. Merit-badge demos.",source:"submitted",verified:true,goal:4500,raised:1200,link:"#",phone:"(303) 555-0048",email:"info@scouttroop88.org",website:"scouttroop88.org"},
+  {id:5,name:"Shrove-Style Pancake Supper",org:"St. Mary's Parish",cause:"Church & Faith",city:"Boston",state:"MA",lat:42.36,lon:-71.06,date:"2026-06-26",start:"5:00 PM",end:"8:00 PM",price:9,format:"All-you-can-eat",gf:true,vegan:false,menu:"Pancakes & waffles, sausage, applesauce, coffee. Proceeds to mission fund.",source:"aggregated",verified:false,goal:5000,raised:900,link:"#",phone:"(617) 555-0055",email:"info@stmarysparish.org",website:"stmarysparish.org"},
+  {id:6,name:"Maple Days Community Breakfast",org:"North Star Food Bank",cause:"Food security",city:"Minneapolis",state:"MN",lat:44.98,lon:-93.27,date:"2026-07-18",start:"8:00 AM",end:"11:30 AM",price:11,format:"All-you-can-eat",gf:true,vegan:true,menu:"Sourdough & buckwheat pancakes, local syrup, eggs, fruit.",source:"submitted",verified:true,goal:12000,raised:7300,link:"#",phone:"(612) 555-0062",email:"info@northstarfoodbank.org",website:"northstarfoodbank.org"},
+  {id:7,name:"Flip for a Cure",org:"Coastline Cancer Fund",cause:"Health",city:"San Diego",state:"CA",lat:32.72,lon:-117.16,date:"2026-07-12",start:"8:30 AM",end:"12:30 PM",price:15,format:"Plated breakfast",gf:true,vegan:true,menu:"Specialty pancake bar, smoothies, raffle for a beach cruiser.",source:"aggregated",verified:false,goal:20000,raised:5600,link:"#",phone:"(619) 555-0079",email:"info@coastlinecancerfun.org",website:"coastlinecancerfund.org"},
+  {id:8,name:"Senior Center Pancake Social",org:"Music City Senior Services",cause:"Community",city:"Nashville",state:"TN",lat:36.16,lon:-86.78,date:"2026-06-30",start:"8:00 AM",end:"10:30 AM",price:6,format:"Plated breakfast",gf:false,vegan:false,menu:"Buttermilk pancakes, sausage gravy biscuits, live bluegrass.",source:"submitted",verified:true,goal:3000,raised:2400,link:"#",phone:"(615) 555-0086",email:"info@musiccityseniorser.org",website:"musiccityseniorservices.org"},
+  {id:9,name:"PTA Pancake Sunrise",org:"Lincoln Elementary PTA",cause:"Schools & PTA",city:"Chicago",state:"IL",lat:41.88,lon:-87.63,date:"2026-07-09",start:"7:30 AM",end:"10:00 AM",price:8,format:"Takeaway",gf:false,vegan:true,menu:"Grab-and-go pancake boxes, fruit cup, juice. Funds art program.",source:"submitted",verified:true,goal:7000,raised:4100,link:"#",phone:"(312) 555-0093",email:"info@lincolnelementaryp.org",website:"lincolnelementarypta.org"},
+  {id:10,name:"Rotary Sunrise Stacks",org:"Rotary Club of Phoenix",cause:"Community",city:"Phoenix",state:"AZ",lat:33.45,lon:-112.07,date:"2026-07-15",start:"6:30 AM",end:"9:30 AM",price:10,format:"Drive-thru",gf:true,vegan:false,menu:"Drive-thru pancake bundles, coffee. Clean-water project funds.",source:"aggregated",verified:false,goal:9000,raised:3300,link:"#",phone:"(602) 555-0100",email:"info@rotaryclubofphoeni.org",website:"rotaryclubofphoenix.org"},
+  {id:11,name:"Hometown Heroes Breakfast",org:"Peachtree Veterans Post",cause:"Veterans",city:"Atlanta",state:"GA",lat:33.75,lon:-84.39,date:"2026-07-04",start:"8:00 AM",end:"11:00 AM",price:12,format:"All-you-can-eat",gf:true,vegan:false,menu:"Pancakes, eggs, grits, sausage. Flag ceremony at 9.",source:"submitted",verified:true,goal:15000,raised:9800,link:"#",phone:"(404) 555-0117",email:"info@peachtreeveteransp.org",website:"peachtreeveteranspost.org"},
+  {id:12,name:"Lakeside Lions Flapjack Fry",org:"Greenlake Lions Club",cause:"Health",city:"Seattle",state:"WA",lat:47.61,lon:-122.33,date:"2026-07-19",start:"8:00 AM",end:"12:00 PM",price:9,format:"All-you-can-eat",gf:false,vegan:true,menu:"Pancakes, berries, sausage. Free vision screenings on site.",source:"submitted",verified:true,goal:6500,raised:2900,link:"#",phone:"(206) 555-0124",email:"info@greenlakelionsclub.org",website:"greenlakelionsclub.org"},
+  {id:13,name:"Griddle & Give",org:"Heartland Shelter Network",cause:"Food security",city:"Kansas City",state:"MO",lat:39.10,lon:-94.58,date:"2026-06-29",start:"8:30 AM",end:"11:00 AM",price:7,format:"Plated breakfast",gf:false,vegan:false,menu:"Pancakes, hash browns, coffee. Every plate funds three shelter meals.",source:"aggregated",verified:false,goal:8000,raised:1500,link:"#",phone:"(816) 555-0131",email:"info@heartlandshelterne.org",website:"heartlandshelternetwork.org"},
+  {id:14,name:"Coastal Pancake Run",org:"Blue Reef Conservancy",cause:"Environment",city:"Miami",state:"FL",lat:25.76,lon:-80.19,date:"2026-07-25",start:"7:00 AM",end:"10:00 AM",price:14,format:"Plated breakfast",gf:true,vegan:true,menu:"Tropical pancakes, mango, plant sausage. 5K fun-run pairing.",source:"submitted",verified:true,goal:11000,raised:4700,link:"#",phone:"(305) 555-0148",email:"info@bluereefconservanc.org",website:"bluereefconservancy.org"},
+  {id:15,name:"Harvest Hall Pancake Supper",org:"Polk County 4-H",cause:"Scouts",city:"Des Moines",state:"IA",lat:41.59,lon:-93.62,date:"2026-07-08",start:"5:30 PM",end:"8:00 PM",price:8,format:"All-you-can-eat",gf:false,vegan:false,menu:"Pancakes, farm sausage, fresh cream. Livestock barn open.",source:"aggregated",verified:false,goal:5500,raised:2000,link:"#",phone:"(515) 555-0155",email:"info@polkcounty4h.org",website:"polkcounty4h.org"},
+];
+
+/* independent, locally-owned pancake houses (the no-fundraiser fallback) */
+const HOUSES = [
+  {id:1,name:"The Stacked Skillet",category:"Family diner",city:"Portland",state:"OR",lat:45.5233,lon:-122.66,price:2,rating:4.7,value:5,signature:"sourdough buttermilk stacks",address:"1142 SE Hawthorne Blvd, Portland, OR",hours:"Daily 7AM-2PM",note:"Bottomless coffee and a $9 short stack make this the best value in town.",phone:"(503) 555-0013",website:"thestackedskillet.example"},
+  {id:2,name:"Rose City Hotcakes",category:"Indie cafe",city:"Portland",state:"OR",lat:45.49,lon:-122.6767,price:2,rating:4.6,value:4,signature:"hazelnut pancakes",address:"780 NW 23rd Ave, Portland, OR",hours:"Daily 8AM-1PM",note:"Pacific Northwest hazelnuts and a quiet corner booth.",phone:"(503) 555-0026",website:"rosecityhotcakes.example"},
+  {id:3,name:"Rainy Day Hotcakes",category:"Cozy cafe",city:"Seattle",state:"WA",lat:47.6167,lon:-122.3433,price:2,rating:4.6,value:4,signature:"wild-berry pancakes",address:"1424 11th Ave, Seattle, WA",hours:"Daily 7:30AM-2PM",note:"Fireplace seating and local berries; great rainy-morning value.",phone:"(206) 555-0039",website:"rainydayhotcakes.example"},
+  {id:4,name:"Pike Griddle",category:"Counter diner",city:"Seattle",state:"WA",lat:47.5833,lon:-122.36,price:2,rating:4.5,value:4,signature:"Dungeness crab Benedict pancakes",address:"93 Pike St, Seattle, WA",hours:"Daily 6:30AM-2PM",note:"Market-fresh toppings steps from the fish throwers.",phone:"(206) 555-0042",website:"pikegriddle.example"},
+  {id:5,name:"Fog City Flapjacks",category:"Brunch spot",city:"San Francisco",state:"CA",lat:37.78,lon:-122.3967,price:3,rating:4.7,value:3,signature:"Meyer-lemon ricotta cakes",address:"2298 Fillmore St, San Francisco, CA",hours:"Wed-Sun 8AM-2PM",note:"Pricey but pillowy; expect a weekend line.",phone:"(415) 555-0055",website:"fogcityflapjacks.example"},
+  {id:6,name:"Lake Merritt Griddle",category:"Family diner",city:"Oakland",state:"CA",lat:37.7767,lon:-122.2633,price:1,rating:4.5,value:5,signature:"cornmeal pancakes",address:"380 Grand Ave, Oakland, CA",hours:"Daily 7AM-1PM",note:"Cash-friendly neighborhood spot with huge portions.",phone:"(510) 555-0068",website:"lakemerrittgriddle.example"},
+  {id:7,name:"Sunset Stack",category:"Indie cafe",city:"Los Angeles",state:"CA",lat:34.0633,lon:-118.25,price:2,rating:4.5,value:4,signature:"matcha pancakes",address:"6712 Sunset Blvd, Los Angeles, CA",hours:"Daily 8AM-3PM",note:"Hip little room; the matcha stack photographs as good as it eats.",phone:"(213) 555-0071",website:"sunsetstack.example"},
+  {id:8,name:"Echo Park Pancake Co.",category:"Brunch spot",city:"Los Angeles",state:"CA",lat:34.03,lon:-118.2667,price:2,rating:4.6,value:4,signature:"banana-walnut pancakes",address:"1518 Sunset Blvd, Los Angeles, CA",hours:"Daily 7AM-2PM",note:"Patio seating and strong cold brew.",phone:"(213) 555-0084",website:"echoparkpancakeco.example"},
+  {id:9,name:"Sunup Pancake Shack",category:"Beach diner",city:"San Diego",state:"CA",lat:32.7367,lon:-117.1333,price:2,rating:4.4,value:4,signature:"coconut-macadamia cakes",address:"3702 Mission Blvd, San Diego, CA",hours:"Daily 6AM-12PM",note:"Walk-up window, ocean view, fair $11 combo.",phone:"(619) 555-0097",website:"sunuppancakeshack.example"},
+  {id:10,name:"Gaslamp Griddle",category:"Classic diner",city:"San Diego",state:"CA",lat:32.7033,lon:-117.15,price:2,rating:4.5,value:4,signature:"churro pancakes",address:"440 J St, San Diego, CA",hours:"Daily 7AM-2PM",note:"Downtown standby with a cinnamon-sugar twist.",phone:"(619) 555-0100",website:"gaslampgriddle.example"},
+  {id:11,name:"Capitol Cakes",category:"Family diner",city:"Sacramento",state:"CA",lat:38.6,lon:-121.4967,price:1,rating:4.4,value:5,signature:"farm-egg pancakes",address:"1023 K St, Sacramento, CA",hours:"Daily 6:30AM-1:30PM",note:"Farm-to-fork city, farm-to-griddle prices.",phone:"(916) 555-0113",website:"capitolcakes.example"},
+  {id:12,name:"Neon Sunrise Diner",category:"24-hour diner",city:"Las Vegas",state:"NV",lat:36.1567,lon:-115.1633,price:1,rating:4.3,value:5,signature:"red-velvet pancakes",address:"1130 Las Vegas Blvd S, Las Vegas, NV",hours:"Open 24 hours",note:"Always open, always cheap; perfect post-show stack.",phone:"(702) 555-0126",website:"neonsunrisediner.example"},
+  {id:13,name:"Desert Sun Diner",category:"24-hour diner",city:"Phoenix",state:"AZ",lat:33.4733,lon:-112.04,price:1,rating:4.3,value:5,signature:"prickly-pear pancakes",address:"55 E Camelback Rd, Phoenix, AZ",hours:"Open 24 hours",note:"Late-night pancakes done right, any hour.",phone:"(602) 555-0139",website:"desertsundiner.example"},
+  {id:14,name:"Roosevelt Row Griddle",category:"Indie cafe",city:"Phoenix",state:"AZ",lat:33.44,lon:-112.0567,price:2,rating:4.6,value:4,signature:"blue-corn pancakes",address:"912 N 4th St, Phoenix, AZ",hours:"Daily 7AM-1PM",note:"Arts-district favorite with a green-chile side.",phone:"(602) 555-0142",website:"rooseveltrowgriddle.example"},
+  {id:15,name:"Saguaro Stack House",category:"Family diner",city:"Tucson",state:"AZ",lat:32.2467,lon:-110.9733,price:1,rating:4.5,value:5,signature:"mesquite-flour pancakes",address:"344 N 4th Ave, Tucson, AZ",hours:"Daily 6:30AM-1PM",note:"Desert mesquite flour gives a nutty, sweet stack.",phone:"(520) 555-0155",website:"saguarostackhouse.example"},
+  {id:16,name:"Mile High Flapjacks",category:"Mountain diner",city:"Denver",state:"CO",lat:39.7333,lon:-105.01,price:2,rating:4.6,value:4,signature:"blue-corn pancakes",address:"330 E Colfax Ave, Denver, CO",hours:"Daily 6:30AM-1PM",note:"Hearty portions that fuel a hike.",phone:"(303) 555-0168",website:"milehighflapjacks.example"},
+  {id:17,name:"RiNo Griddlehouse",category:"Brunch spot",city:"Denver",state:"CO",lat:39.77,lon:-104.9567,price:2,rating:4.7,value:4,signature:"brown-butter pancakes",address:"2601 Larimer St, Denver, CO",hours:"Daily 8AM-2PM",note:"Warehouse-district brunch with great drip coffee.",phone:"(303) 555-0171",website:"rinogriddlehouse.example"},
+  {id:18,name:"Flatiron Pancake Co.",category:"Family diner",city:"Boulder",state:"CO",lat:40.0067,lon:-105.2533,price:2,rating:4.6,value:4,signature:"oat-and-honey pancakes",address:"1738 Pearl St, Boulder, CO",hours:"Daily 7AM-1PM",note:"Pre-trailhead fuel right off the Pearl Street Mall.",phone:"(303) 555-0184",website:"flatironpancakeco.example"},
+  {id:19,name:"Wasatch Hotcakes",category:"Family diner",city:"Salt Lake City",state:"UT",lat:40.7933,lon:-111.89,price:1,rating:4.5,value:5,signature:"sourdough flapjacks",address:"159 S Main St, Salt Lake City, UT",hours:"Daily 6:30AM-1PM",note:"Old sourdough starter and snow-day-sized portions.",phone:"(801) 555-0197",website:"wasatchhotcakes.example"},
+  {id:20,name:"High Desert Griddle",category:"Southern diner",city:"Albuquerque",state:"NM",lat:35.08,lon:-106.6667,price:1,rating:4.4,value:5,signature:"green-chile pancakes",address:"1100 Central Ave SE, Albuquerque, NM",hours:"Daily 6:30AM-1:30PM",note:"Red or green? Both go on the pancakes here.",phone:"(505) 555-0200",website:"highdesertgriddle.example"},
+  {id:21,name:"Foothills Flapjacks",category:"Family diner",city:"Boise",state:"ID",lat:43.5867,lon:-116.2433,price:1,rating:4.5,value:5,signature:"huckleberry pancakes",address:"250 N 8th St, Boise, ID",hours:"Daily 7AM-1PM",note:"Idaho huckleberries and bottomless coffee.",phone:"(208) 555-0213",website:"foothillsflapjacks.example"},
+  {id:22,name:"Lone Star Griddle",category:"All-day breakfast",city:"Austin",state:"TX",lat:30.2733,lon:-97.72,price:1,rating:4.5,value:5,signature:"toasted-pecan pancakes",address:"604 W 6th St, Austin, TX",hours:"Daily 6AM-3PM",note:"A local institution since 1987; never a chain.",phone:"(512) 555-0226",website:"lonestargriddle.example"},
+  {id:23,name:"South Congress Cakes",category:"Brunch spot",city:"Austin",state:"TX",lat:30.24,lon:-97.7367,price:2,rating:4.6,value:4,signature:"buttermilk-and-honey cakes",address:"1601 S Congress Ave, Austin, TX",hours:"Daily 7AM-2PM",note:"SoCo people-watching with a killer short stack.",phone:"(512) 555-0239",website:"southcongresscakes.example"},
+  {id:24,name:"Deep Ellum Griddle",category:"Indie cafe",city:"Dallas",state:"TX",lat:32.7867,lon:-96.8133,price:2,rating:4.5,value:4,signature:"brown-sugar bacon pancakes",address:"2640 Main St, Dallas, TX",hours:"Daily 7AM-2PM",note:"Music-district brunch; the bacon pancakes sell out.",phone:"(214) 555-0242",website:"deepellumgriddle.example"},
+  {id:25,name:"Bayou City Hotcakes",category:"Southern diner",city:"Houston",state:"TX",lat:29.7333,lon:-95.4,price:1,rating:4.5,value:5,signature:"pecan-praline pancakes",address:"1919 Washington Ave, Houston, TX",hours:"Daily 6:30AM-1:30PM",note:"Gulf-coast portions at a friendly price.",phone:"(713) 555-0255",website:"bayoucityhotcakes.example"},
+  {id:26,name:"Alamo Griddle",category:"Family diner",city:"San Antonio",state:"TX",lat:29.43,lon:-98.4667,price:1,rating:4.4,value:5,signature:"dulce-de-leche pancakes",address:"518 S Alamo St, San Antonio, TX",hours:"Daily 6:30AM-1PM",note:"Riverwalk-adjacent and easy on the wallet.",phone:"(210) 555-0268",website:"alamogriddle.example"},
+  {id:27,name:"Plains Pancake House",category:"Counter diner",city:"Oklahoma City",state:"OK",lat:35.4467,lon:-97.5133,price:1,rating:4.4,value:5,signature:"buttermilk stack",address:"129 NW 9th St, Oklahoma City, OK",hours:"Daily 6AM-1PM",note:"Classic lunch-counter breakfast, $8 gets you the works.",phone:"(405) 555-0271",website:"plainspancakehouse.example"},
+  {id:28,name:"Crossroads Griddle",category:"Counter diner",city:"Kansas City",state:"MO",lat:39.1133,lon:-94.59,price:1,rating:4.5,value:5,signature:"classic buttermilk stack",address:"1814 Main St, Kansas City, MO",hours:"Daily 6AM-1PM",note:"Old-school counter; $8 stack, eggs, and coffee.",phone:"(816) 555-0284",website:"crossroadsgriddle.example"},
+  {id:29,name:"Westport Flapjacks",category:"Family diner",city:"Kansas City",state:"MO",lat:39.08,lon:-94.6067,price:1,rating:4.4,value:4,signature:"cinnamon-roll pancakes",address:"4126 Pennsylvania Ave, Kansas City, MO",hours:"Daily 7AM-1PM",note:"Gooey cinnamon-roll batter and free refills.",phone:"(816) 555-0297",website:"westportflapjacks.example"},
+  {id:30,name:"Gateway Griddle",category:"Classic diner",city:"St. Louis",state:"MO",lat:38.6467,lon:-90.1733,price:1,rating:4.5,value:5,signature:"gooey-butter-cake pancakes",address:"2200 Gravois Ave, St. Louis, MO",hours:"Daily 6:30AM-1PM",note:"A St. Louis gooey butter cake, flattened and flipped.",phone:"(314) 555-0300",website:"gatewaygriddle.example"},
+  {id:31,name:"North Loop Griddlehouse",category:"Nordic cafe",city:"Minneapolis",state:"MN",lat:44.9633,lon:-93.26,price:2,rating:4.7,value:4,signature:"cardamom pancakes",address:"212 N 1st St, Minneapolis, MN",hours:"Daily 7AM-1PM",note:"Thin Scandinavian cakes with lingonberry.",phone:"(612) 555-0313",website:"northloopgriddlehouse.example"},
+  {id:32,name:"Powderhorn Pancakes",category:"Family diner",city:"Minneapolis",state:"MN",lat:45.0,lon:-93.2767,price:1,rating:4.5,value:5,signature:"wild-rice pancakes",address:"3300 Bloomington Ave, Minneapolis, MN",hours:"Daily 7AM-1PM",note:"Minnesota wild rice in the batter; cozy and cheap.",phone:"(612) 555-0326",website:"powderhornpancakes.example"},
+  {id:33,name:"Isthmus Hotcakes",category:"Indie cafe",city:"Madison",state:"WI",lat:43.0567,lon:-89.4233,price:1,rating:4.6,value:5,signature:"beer-batter pancakes",address:"118 State St, Madison, WI",hours:"Daily 7AM-1:30PM",note:"State Street favorite; the beer-batter cakes are legendary.",phone:"(608) 555-0339",website:"isthmushotcakes.example"},
+  {id:34,name:"Brew City Griddle",category:"Family diner",city:"Milwaukee",state:"WI",lat:43.0633,lon:-87.88,price:1,rating:4.4,value:5,signature:"Belgian-style pancakes",address:"1100 E Brady St, Milwaukee, WI",hours:"Daily 7AM-1PM",note:"Brady Street staple with a fair price and big plates.",phone:"(414) 555-0342",website:"brewcitygriddle.example"},
+  {id:35,name:"Logan Square Flip",category:"Indie cafe",city:"Chicago",state:"IL",lat:41.87,lon:-87.6167,price:2,rating:4.5,value:4,signature:"brown-butter pancakes",address:"2657 N Milwaukee Ave, Chicago, IL",hours:"Daily 8AM-3PM",note:"Neighborhood-owned with a serious latte program.",phone:"(312) 555-0355",website:"logansquareflip.example"},
+  {id:36,name:"Pilsen Pancake Co.",category:"Family diner",city:"Chicago",state:"IL",lat:41.9067,lon:-87.6333,price:1,rating:4.6,value:5,signature:"tres-leches pancakes",address:"1163 W 18th St, Chicago, IL",hours:"Daily 7AM-2PM",note:"Pilsen color and a soaked tres-leches stack.",phone:"(312) 555-0368",website:"pilsenpancakeco.example"},
+  {id:37,name:"Circle City Griddle",category:"Counter diner",city:"Indianapolis",state:"IN",lat:39.7633,lon:-86.18,price:1,rating:4.4,value:5,signature:"sugar-cream-pie pancakes",address:"742 Massachusetts Ave, Indianapolis, IN",hours:"Daily 6:30AM-1PM",note:"Indiana sugar-cream pie reborn as a pancake.",phone:"(317) 555-0371",website:"circlecitygriddle.example"},
+  {id:38,name:"Motor City Hotcakes",category:"Classic diner",city:"Detroit",state:"MI",lat:42.36,lon:-83.0167,price:1,rating:4.5,value:5,signature:"Detroit-style square pancakes",address:"1565 Broadway St, Detroit, MI",hours:"Daily 6:30AM-1:30PM",note:"Crispy-edged square cakes, like the pizza.",phone:"(313) 555-0384",website:"motorcityhotcakes.example"},
+  {id:39,name:"Kerrytown Griddle",category:"Indie cafe",city:"Ann Arbor",state:"MI",lat:42.2767,lon:-83.7233,price:2,rating:4.6,value:4,signature:"sour-cherry pancakes",address:"407 N 5th Ave, Ann Arbor, MI",hours:"Daily 7:30AM-1:30PM",note:"Michigan sour cherries by the farmers market.",phone:"(734) 555-0397",website:"kerrytowngriddle.example"},
+  {id:40,name:"Short North Stack",category:"Brunch spot",city:"Columbus",state:"OH",lat:39.9933,lon:-82.99,price:2,rating:4.6,value:4,signature:"buckeye pancakes",address:"1100 N High St, Columbus, OH",hours:"Daily 8AM-2PM",note:"Chocolate-peanut-butter buckeye cakes; very Ohio.",phone:"(614) 555-0400",website:"shortnorthstack.example"},
+  {id:41,name:"Lake Erie Griddle",category:"Family diner",city:"Cleveland",state:"OH",lat:41.5,lon:-81.7067,price:1,rating:4.4,value:5,signature:"polish-style pancakes",address:"2516 Market Ave, Cleveland, OH",hours:"Daily 7AM-1PM",note:"Ohio City spot with thin Polish nalesniki.",phone:"(216) 555-0413",website:"lakeeriegriddle.example"},
+  {id:42,name:"Music City Hotcakes",category:"Southern diner",city:"Nashville",state:"TN",lat:36.1267,lon:-86.8133,price:1,rating:4.6,value:5,signature:"buttermilk cakes with hot honey",address:"1808 Division St, Nashville, TN",hours:"Daily 6:30AM-2PM",note:"Best dollar-for-dollar stack in the South.",phone:"(615) 555-0426",website:"musiccityhotcakes.example"},
+  {id:43,name:"East Nash Griddle",category:"Indie cafe",city:"Nashville",state:"TN",lat:36.1633,lon:-86.76,price:2,rating:4.5,value:4,signature:"sweet-potato pancakes",address:"1100 Woodland St, Nashville, TN",hours:"Daily 7AM-2PM",note:"Sweet-potato batter and great chicory coffee.",phone:"(615) 555-0439",website:"eastnashgriddle.example"},
+  {id:44,name:"Bluff City Pancakes",category:"Counter diner",city:"Memphis",state:"TN",lat:35.12,lon:-90.0467,price:1,rating:4.5,value:5,signature:"banana-pudding pancakes",address:"83 Union Ave, Memphis, TN",hours:"Daily 6:30AM-1PM",note:"Banana-pudding cakes downtown; cheap and generous.",phone:"(901) 555-0442",website:"bluffcitypancakes.example"},
+  {id:45,name:"Crescent City Cakes",category:"Creperie",city:"New Orleans",state:"LA",lat:29.9567,lon:-90.0833,price:2,rating:4.6,value:4,signature:"bananas-foster pancakes",address:"739 Conti St, New Orleans, LA",hours:"Daily 7AM-2PM",note:"Bananas Foster flamed tableside over your stack.",phone:"(504) 555-0455",website:"crescentcitycakes.example"},
+  {id:46,name:"Peachtree Pancake Parlor",category:"Classic diner",city:"Atlanta",state:"GA",lat:33.7233,lon:-84.42,price:2,rating:4.7,value:4,signature:"peach-cobbler pancakes",address:"1041 Peachtree St NE, Atlanta, GA",hours:"Daily 7AM-2PM",note:"Family-run three generations; cobbler cakes by 11.",phone:"(404) 555-0468",website:"peachtreepancakeparlor.example"},
+  {id:47,name:"Old Fourth Griddle",category:"Indie cafe",city:"Atlanta",state:"GA",lat:33.76,lon:-84.3667,price:2,rating:4.5,value:4,signature:"buttermilk-pecan cakes",address:"477 Edgewood Ave SE, Atlanta, GA",hours:"Daily 7AM-1:30PM",note:"BeltLine-adjacent with a sunny patio.",phone:"(404) 555-0471",website:"oldfourthgriddle.example"},
+  {id:48,name:"Forsyth Flapjacks",category:"Family diner",city:"Savannah",state:"GA",lat:32.0567,lon:-81.0833,price:1,rating:4.5,value:5,signature:"pecan-pie pancakes",address:"102 W Liberty St, Savannah, GA",hours:"Daily 7AM-1PM",note:"Spanish-moss views and a pecan-pie stack.",phone:"(912) 555-0484",website:"forsythflapjacks.example"},
+  {id:49,name:"Queen City Griddle",category:"Brunch spot",city:"Charlotte",state:"NC",lat:35.2433,lon:-80.85,price:2,rating:4.5,value:4,signature:"brown-sugar peach pancakes",address:"1531 Central Ave, Charlotte, NC",hours:"Daily 8AM-2PM",note:"Plaza Midwood brunch with local peaches.",phone:"(704) 555-0497",website:"queencitygriddle.example"},
+  {id:50,name:"Oak City Hotcakes",category:"Family diner",city:"Raleigh",state:"NC",lat:35.76,lon:-78.6667,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"14 E Martin St, Raleigh, NC",hours:"Daily 6:30AM-1PM",note:"Downtown counter with a true $7 short stack.",phone:"(919) 555-0500",website:"oakcityhotcakes.example"},
+  {id:51,name:"Blue Ridge Griddle",category:"Indie cafe",city:"Asheville",state:"NC",lat:35.6167,lon:-82.5233,price:2,rating:4.7,value:4,signature:"sorghum pancakes",address:"48 Biltmore Ave, Asheville, NC",hours:"Daily 7:30AM-2PM",note:"Local sorghum syrup and mountain-town charm.",phone:"(828) 555-0513",website:"blueridgegriddle.example"},
+  {id:52,name:"Lowcountry Cakes",category:"Southern diner",city:"Charleston",state:"SC",lat:32.7633,lon:-79.92,price:2,rating:4.6,value:4,signature:"shrimp-and-grits Benedict cakes",address:"155 Meeting St, Charleston, SC",hours:"Daily 7AM-2PM",note:"Lowcountry flavors on a fluffy stack.",phone:"(843) 555-0526",website:"lowcountrycakes.example"},
+  {id:53,name:"Calle Ocho Cakes",category:"Cuban brunch",city:"Miami",state:"FL",lat:25.78,lon:-80.1967,price:2,rating:4.6,value:4,signature:"guava-cheese pancakes",address:"1490 SW 8th St, Miami, FL",hours:"Daily 7AM-2PM",note:"Cortadito and guava cakes in Little Havana.",phone:"(305) 555-0539",website:"calleochocakes.example"},
+  {id:54,name:"Wynwood Griddle",category:"Indie cafe",city:"Miami",state:"FL",lat:25.7467,lon:-80.2133,price:2,rating:4.5,value:4,signature:"key-lime pancakes",address:"2750 NW 3rd Ave, Miami, FL",hours:"Daily 8AM-3PM",note:"Murals outside, key-lime stack inside.",phone:"(305) 555-0542",website:"wynwoodgriddle.example"},
+  {id:55,name:"Sunshine Stack",category:"Family diner",city:"Orlando",state:"FL",lat:28.5633,lon:-81.35,price:1,rating:4.4,value:5,signature:"orange-blossom pancakes",address:"25 Wall St Plaza, Orlando, FL",hours:"Daily 7AM-1PM",note:"Citrus-state cakes at a theme-park-beating price.",phone:"(407) 555-0555",website:"sunshinestack.example"},
+  {id:56,name:"Bay City Griddle",category:"Counter diner",city:"Tampa",state:"FL",lat:27.94,lon:-82.4467,price:1,rating:4.4,value:5,signature:"Cuban-bread French-toast pancakes",address:"1600 E 8th Ave, Tampa, FL",hours:"Daily 6:30AM-1PM",note:"Ybor City staple; cheap, fast, and friendly.",phone:"(813) 555-0568",website:"baycitygriddle.example"},
+  {id:57,name:"Capitol Hill Hotcakes",category:"Brunch spot",city:"Washington",state:"DC",lat:38.9267,lon:-77.0433,price:2,rating:4.5,value:4,signature:"buttermilk-blueberry cakes",address:"650 Pennsylvania Ave SE, Washington, DC",hours:"Daily 7AM-2PM",note:"Power-brunch spot with a fair weekday stack.",phone:"(202) 555-0571",website:"capitolhillhotcakes.example"},
+  {id:58,name:"Fan District Flapjacks",category:"Indie cafe",city:"Richmond",state:"VA",lat:37.5333,lon:-77.46,price:1,rating:4.6,value:5,signature:"sweet-cream pancakes",address:"1812 W Main St, Richmond, VA",hours:"Daily 7AM-1:30PM",note:"Fan-district favorite with bottomless coffee.",phone:"(804) 555-0584",website:"fandistrictflapjacks.example"},
+  {id:59,name:"Liberty Griddle",category:"Classic diner",city:"Philadelphia",state:"PA",lat:39.98,lon:-75.1367,price:1,rating:4.5,value:5,signature:"scrapple-and-egg pancakes",address:"1138 South St, Philadelphia, PA",hours:"Daily 6:30AM-1:30PM",note:"Philly through and through; add scrapple, obviously.",phone:"(215) 555-0597",website:"libertygriddle.example"},
+  {id:60,name:"Steel City Stack",category:"Family diner",city:"Pittsburgh",state:"PA",lat:40.4367,lon:-79.9733,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"1300 E Carson St, Pittsburgh, PA",hours:"Daily 6:30AM-1PM",note:"South Side counter with a true workingman's price.",phone:"(412) 555-0600",website:"steelcitystack.example"},
+  {id:61,name:"Greenwich Griddle",category:"Village diner",city:"New York",state:"NY",lat:40.7433,lon:-74.01,price:3,rating:4.8,value:3,signature:"souffle pancakes",address:"88 Greenwich Ave, New York, NY",hours:"Daily 8AM-3PM",note:"A splurge, but the jiggly souffle stack is a destination.",phone:"(212) 555-0613",website:"greenwichgriddle.example"},
+  {id:62,name:"Williamsburg Flip",category:"Indie cafe",city:"Brooklyn",state:"NY",lat:40.68,lon:-73.9567,price:2,rating:4.6,value:4,signature:"ricotta-lemon pancakes",address:"184 Bedford Ave, Brooklyn, NY",hours:"Daily 8AM-3PM",note:"Brooklyn brunch with a pillowy ricotta stack.",phone:"(718) 555-0626",website:"williamsburgflip.example"},
+  {id:63,name:"Park Slope Pancake Co.",category:"Family diner",city:"Brooklyn",state:"NY",lat:40.6467,lon:-73.9733,price:2,rating:4.5,value:5,signature:"whole-wheat banana cakes",address:"321 5th Ave, Brooklyn, NY",hours:"Daily 7:30AM-2PM",note:"Stroller-friendly and genuinely good value for NYC.",phone:"(718) 555-0639",website:"parkslopepancakeco.example"},
+  {id:64,name:"Queen City Cakes",category:"Counter diner",city:"Buffalo",state:"NY",lat:42.8933,lon:-78.86,price:1,rating:4.4,value:5,signature:"sponge-candy pancakes",address:"391 Washington St, Buffalo, NY",hours:"Daily 6:30AM-1PM",note:"Buffalo sponge candy folded into the batter.",phone:"(716) 555-0642",website:"queencitycakes.example"},
+  {id:65,name:"Beacon Hill Batter Co.",category:"Brunch spot",city:"Boston",state:"MA",lat:42.33,lon:-71.0567,price:3,rating:4.8,value:3,signature:"ricotta-lemon pancakes",address:"45 Charles St, Boston, MA",hours:"Wed-Sun 8AM-2PM",note:"Pricier, but the lightest pancakes in the city.",phone:"(617) 555-0655",website:"beaconhillbatterco.example"},
+  {id:66,name:"Southie Griddle",category:"Family diner",city:"Boston",state:"MA",lat:42.3667,lon:-71.0733,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"410 W Broadway, Boston, MA",hours:"Daily 6:30AM-1PM",note:"South Boston counter; cheap, hot, and fast.",phone:"(617) 555-0668",website:"southiegriddle.example"},
+  {id:67,name:"Federal Hill Flapjacks",category:"Indie cafe",city:"Providence",state:"RI",lat:41.7933,lon:-71.44,price:2,rating:4.6,value:4,signature:"ricotta pancakes",address:"204 Atwells Ave, Providence, RI",hours:"Daily 7:30AM-1:30PM",note:"Little Italy charm and a fluffy ricotta stack.",phone:"(401) 555-0671",website:"federalhillflapjacks.example"},
+  {id:68,name:"Casco Bay Griddle",category:"Family diner",city:"Portland",state:"ME",lat:43.67,lon:-70.2367,price:2,rating:4.7,value:5,signature:"wild-blueberry pancakes",address:"58 Fore St, Portland, ME",hours:"Daily 7AM-1PM",note:"Maine wild blueberries; arguably the best value up north.",phone:"(207) 555-0684",website:"cascobaygriddle.example"},
+  {id:69,name:"Green Mountain Hotcakes",category:"Farmhouse kitchen",city:"Burlington",state:"VT",lat:44.4567,lon:-73.2033,price:2,rating:4.7,value:5,signature:"real-maple buttermilk stacks",address:"115 Church St, Burlington, VT",hours:"Daily 7AM-1:30PM",note:"Grade-A Vermont maple poured without limits.",phone:"(802) 555-0697",website:"greenmountainhotcakes.example"},
+  {id:70,name:"Cornfield Cakes",category:"Farm diner",city:"Des Moines",state:"IA",lat:41.6033,lon:-93.63,price:1,rating:4.4,value:5,signature:"sweetcorn pancakes",address:"420 E Locust St, Des Moines, IA",hours:"Daily 6:30AM-1PM",note:"Iowa sweetcorn folded in; a true farm breakfast.",phone:"(515) 555-0700",website:"cornfieldcakes.example"},
+  {id:71,name:"Heartland Griddle",category:"Counter diner",city:"Omaha",state:"NE",lat:41.24,lon:-95.9567,price:1,rating:4.4,value:5,signature:"buttermilk stack",address:"1110 Howard St, Omaha, NE",hours:"Daily 6:30AM-1PM",note:"Old Market counter with a fair, filling stack.",phone:"(402) 555-0713",website:"heartlandgriddle.example"},
+];
+
+/* America's Top 10 — real, independent (non-franchise) pancake institutions */
+const TOP10 = [
+  {rank:1,name:"Pancake Pantry",city:"Nashville",state:"TN",lat:36.135,lon:-86.799,since:"1961",rating:4.6,signature:"sweet-potato pancakes",claim:"A Nashville institution since 1961, famous for sweet-potato pancakes and lines down the block.",website:"thepancakepantry.com"},
+  {rank:2,name:"Lou Mitchell's",city:"Chicago",state:"IL",lat:41.878,lon:-87.642,since:"1923",rating:4.5,signature:"\"meltaway\" pancakes",claim:"Open since 1923 at the start of Route 66; free donut holes and a near-century of perfected recipes.",website:"loumitchells.com"},
+  {rank:3,name:"Magnolia Pancake Haus",city:"San Antonio",state:"TX",lat:29.553,lon:-98.564,since:null,rating:4.7,signature:"Texas-pecan buttermilk stacks",claim:"A no-reservations San Antonio favorite known for buttermilk biscuits and pecan pancakes.",website:"magnoliapancakehaus.com"},
+  {rank:4,name:"The Griddle Cafe",city:"Los Angeles",state:"CA",lat:34.098,lon:-118.328,since:null,rating:4.5,signature:"oversized specialty pancakes",claim:"A Hollywood icon for towering, decadent specialty pancakes the size of the plate.",website:""},
+  {rank:5,name:"Clinton St. Baking Co.",city:"New York",state:"NY",lat:40.721,lon:-73.984,since:"2001",rating:4.6,signature:"blueberry pancakes, maple butter",claim:"Lower East Side bakery whose blueberry pancakes with warm maple butter are NYC legend.",website:"clintonstreetbaking.com"},
+  {rank:6,name:"Al's Breakfast",city:"Minneapolis",state:"MN",lat:44.981,lon:-93.236,since:"1950",rating:4.7,signature:"counter-flipped buttermilk cakes",claim:"A 14-stool Dinkytown counter since 1950 — tiny, cash-only, and fiercely beloved.",website:""},
+  {rank:7,name:"Joey's Pancake House",city:"Maggie Valley",state:"NC",lat:35.516,lon:-83.103,since:"1966",rating:4.7,signature:"old-fashioned buttermilk stacks",claim:"A Smoky Mountains landmark since 1966, drawing devoted crowds to a tiny mountain town.",website:""},
+  {rank:8,name:"Kerbey Lane Cafe",city:"Austin",state:"TX",lat:30.305,lon:-97.747,since:"1980",rating:4.5,signature:"gingerbread pancakes",claim:"Austin's 24-hour original since 1980, where gingerbread pancakes taste like the holidays year-round.",website:"kerbeylanecafe.com"},
+  {rank:9,name:"Sears Fine Food",city:"San Francisco",state:"CA",lat:37.789,lon:-122.409,since:"1938",rating:4.4,signature:"18 little Swedish pancakes",claim:"A Union Square classic since 1938, famous for its plate of 18 silver-dollar Swedish pancakes.",website:""},
+  {rank:10,name:"Pamela's Diner",city:"Pittsburgh",state:"PA",lat:40.451,lon:-79.985,since:null,rating:4.6,signature:"crepe-thin hotcakes",claim:"A beloved Pittsburgh diner known for crispy-edged, crepe-style hotcakes (a presidential favorite).",website:"pamelasdiner.com"},
+  {rank:11,name:"Wildberry Pancakes & Cafe",city:"Chicago",state:"IL",lat:41.884,lon:-87.622,since:null,rating:4.6,signature:"harvest grain & nut pancakes",claim:"A sprawling creative pancake menu that draws weekend lines along Millennium Park.",website:"wildberrycafe.com"},
+  {rank:12,name:"Bette's Oceanview Diner",city:"Berkeley",state:"CA",lat:37.871,lon:-122.300,since:"1982",rating:4.5,signature:"oven-puffed soufflé pancake",claim:"A Berkeley brunch landmark famous for its baked, puffy soufflé pancake.",website:"bettesdiner.com"},
+  {rank:13,name:"Mama's on Washington Square",city:"San Francisco",state:"CA",lat:37.800,lon:-122.410,since:"1962",rating:4.6,signature:"M.O.M.'s French toast & pancakes",claim:"A North Beach institution with legendary weekend lines since 1962.",website:"mamas-sf.com"},
+  {rank:14,name:"Bubby's",city:"New York",state:"NY",lat:40.720,lon:-74.009,since:"1990",rating:4.4,signature:"sour-cream pancakes",claim:"A Tribeca mainstay flipping all-American buttermilk and sour-cream pancakes since 1990.",website:"bubbys.com"},
+  {rank:15,name:"The Paramount",city:"Boston",state:"MA",lat:42.358,lon:-71.070,since:"1937",rating:4.5,signature:"banana-walnut pancakes",claim:"A Beacon Hill counter beloved for banana-walnut and chocolate-chip pancakes.",website:"paramountboston.com"},
+  {rank:16,name:"Du-par's",city:"Los Angeles",state:"CA",lat:34.072,lon:-118.361,since:"1938",rating:4.4,signature:"buttermilk hotcakes",claim:"The L.A. Farmers Market original since 1938; its buttermilk hotcakes are a Hollywood classic.",website:"dupars.net"},
+  {rank:17,name:"Mother's Bistro & Bar",city:"Portland",state:"OR",lat:45.521,lon:-122.675,since:"2000",rating:4.5,signature:"wild-blueberry pancakes",claim:"A downtown Portland favorite serving comfort-food breakfasts and crater-light pancakes.",website:"mothersbistro.com"},
+  {rank:18,name:"The Original Hotcake House",city:"Portland",state:"OR",lat:45.502,lon:-122.656,since:null,rating:4.3,signature:"around-the-clock hotcakes",claim:"A 24-hour Portland institution slinging hotcakes at every hour for decades.",website:""},
+  {rank:19,name:"Beth's Cafe",city:"Seattle",state:"WA",lat:47.681,lon:-122.341,since:"1954",rating:4.4,signature:"bottomless pancakes",claim:"Seattle's around-the-clock Aurora dive, famous for huge omelets and bottomless pancakes.",website:"bethscafe.com"},
+  {rank:20,name:"Matt's Big Breakfast",city:"Phoenix",state:"AZ",lat:33.451,lon:-112.066,since:"2004",rating:4.6,signature:"buttermilk hotcakes",claim:"A Phoenix favorite turning simple, quality ingredients into nationally praised breakfasts.",website:"mattsbigbreakfast.com"},
+  {rank:21,name:"Frontier Restaurant",city:"Albuquerque",state:"NM",lat:35.080,lon:-106.620,since:"1971",rating:4.5,signature:"sweet roll & green-chile plates",claim:"An Albuquerque landmark across from UNM since 1971, famous for its sweet roll and green chile.",website:"frontierrestaurant.com"},
+  {rank:22,name:"Loveless Cafe",city:"Nashville",state:"TN",lat:36.060,lon:-86.905,since:"1951",rating:4.5,signature:"Southern breakfast & biscuits",claim:"A Nashville country institution since 1951, beloved for biscuits and Southern breakfast.",website:"lovelesscafe.com"},
+  {rank:23,name:"The Buttermilk Kitchen",city:"Atlanta",state:"GA",lat:33.842,lon:-84.378,since:null,rating:4.6,signature:"seasonal buttermilk pancakes",claim:"A chef-driven Atlanta breakfast spot known for scratch biscuits and seasonal pancakes.",website:"thebuttermilkkitchen.com"},
+  {rank:24,name:"Modern Diner",city:"Pawtucket",state:"RI",lat:41.870,lon:-71.376,since:null,rating:4.5,signature:"custard French toast & jonnycakes",claim:"A 1940s Sterling Streamliner dining car — among the first diners on the National Register.",website:""},
+  {rank:25,name:"Ann Sather",city:"Chicago",state:"IL",lat:41.940,lon:-87.652,since:"1945",rating:4.5,signature:"Swedish pancakes & cinnamon rolls",claim:"A Chicago Swedish diner since 1945, famous for cinnamon rolls and thin Swedish pancakes.",website:"annsather.com"},
+];
+
+const CITIES = [
+  {name:"New York, NY",lat:40.71,lon:-74.01},{name:"Los Angeles, CA",lat:34.05,lon:-118.24},
+  {name:"Chicago, IL",lat:41.88,lon:-87.63},{name:"Houston, TX",lat:29.76,lon:-95.37},
+  {name:"Denver, CO",lat:39.74,lon:-104.99},{name:"Atlanta, GA",lat:33.75,lon:-84.39},
+  {name:"Seattle, WA",lat:47.61,lon:-122.33},{name:"Miami, FL",lat:25.76,lon:-80.19},
+];
+
+const US_OUTLINE = [
+  [-124.7,48.4],[-124.2,42],[-122,37],[-120.5,34.5],[-117.3,32.7],[-114.7,32.7],
+  [-111,31.3],[-108,31.3],[-106.5,31.8],[-103,29],[-99.2,26.4],[-97.1,25.9],
+  [-94,29.5],[-90,29.2],[-88,30.4],[-85,29.8],[-82.8,27.8],[-80.1,25.8],
+  [-81.5,30.8],[-79,33.8],[-76,35],[-75.5,37],[-74,39.5],[-71,41.5],[-70,43],
+  [-67,44.5],[-69.5,47],[-71.5,45],[-76.8,43.6],[-79,43],[-82.5,41.7],[-82.4,45],
+  [-84.7,45.8],[-90,46.5],[-95,49],[-104,49],[-117,49],[-122.8,49],[-124.7,48.4],
+];
+
+/* ----------------------------- helpers ----------------------------- */
+const MAP_W = 900, MAP_H = 470, PAD = 28;
+const LON0 = -125, LON1 = -66, LAT0 = 24, LAT1 = 49.5;
+const projX = (lon) => PAD + ((lon - LON0) / (LON1 - LON0)) * (MAP_W - PAD * 2);
+const projY = (lat) => PAD + ((LAT1 - lat) / (LAT1 - LAT0)) * (MAP_H - PAD * 2);
+
+function haversine(a, b) {
+  const R = 3958.8, toR = (d) => (d * Math.PI) / 180;
+  const dLat = toR(b.lat - a.lat), dLon = toR(b.lon - a.lon);
+  const s = Math.sin(dLat/2)**2 + Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dLon/2)**2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(s)));
+}
+const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US",
+  { weekday:"short", month:"short", day:"numeric" });
+const money = (n) => "$" + Math.round(n).toLocaleString();
+
+/* ----------------------------- component ----------------------------- */
+export default function FlapjackFinder() {
+  const [userLoc, setUserLoc] = useState(null);
+  const [locLabel, setLocLabel] = useState("");
+  const [query, setQuery] = useState("");
+  const [cause, setCause] = useState(null);
+  const [format, setFormat] = useState(null);
+  const [maxDist, setMaxDist] = useState(1500);
+  const [diet, setDiet] = useState({ gf:false, vegan:false });
+  const [when, setWhen] = useState("all");
+  const [extra, setExtra] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [modal, setModal] = useState(null);
+  const [toast, setToast] = useState("");
+
+  const allEvents = useMemo(() => [...extra, ...EVENTS], [extra]);
+  function ping(msg) { setToast(msg); setTimeout(() => setToast(""), 3200); }
+
+  function findNearMe() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (p) => { setUserLoc({ lat:p.coords.latitude, lon:p.coords.longitude });
+                 setLocLabel("your location"); ping("Sorted by distance from you"); },
+        () => { const c = CITIES[1]; setUserLoc(c); setLocLabel(c.name);
+                ping("Couldn't read GPS — using a city instead. Pick yours in the rail."); }
+      );
+    } else { const c = CITIES[1]; setUserLoc(c); setLocLabel(c.name); }
+  }
+
+  const results = useMemo(() => {
+    let list = allEvents.map((e) => ({ ...e, dist: userLoc ? haversine(userLoc, e) : null }));
+    list = list.filter((e) => {
+      if (query && !(e.name + e.org + e.city + e.state).toLowerCase().includes(query.toLowerCase())) return false;
+      if (cause && e.cause !== cause) return false;
+      if (format && e.format !== format) return false;
+      if (diet.gf && !e.gf) return false;
+      if (diet.vegan && !e.vegan) return false;
+      if (userLoc && e.dist > maxDist) return false;
+      if (when !== "all") {
+        const days = (new Date(e.date) - new Date("2026-06-19")) / 86400000;
+        if (when === "week" && days > 7) return false;
+        if (when === "month" && days > 31) return false;
+      }
+      return true;
+    });
+    list.sort((a, b) => userLoc ? a.dist - b.dist : new Date(a.date) - new Date(b.date));
+    return list;
+  }, [allEvents, query, cause, format, diet, maxDist, when, userLoc]);
+
+  const mapHouses = useMemo(() => {
+    return HOUSES.map((h) => ({ ...h, dist: userLoc ? haversine(userLoc, h) : null }))
+      .filter((h) => {
+        if (query && !(h.name + h.city + h.state + h.category).toLowerCase().includes(query.toLowerCase())) return false;
+        if (userLoc && h.dist > maxDist) return false;
+        return true;
+      });
+  }, [userLoc, query, maxDist]);
+
+  const activeFilters = query || cause || format || diet.gf || diet.vegan || when !== "all";
+  function clearAll() { setQuery(""); setCause(null); setFormat(null);
+    setDiet({gf:false,vegan:false}); setWhen("all"); setMaxDist(1500); }
+
+  return (
+    <div className="ff">
+      <style>{CSS}</style>
+
+      {/* header */}
+      <header className="ff-hd">
+        <div className="ff-hd-in">
+          <div className="ff-logo">
+            <span className="kick">The all-American</span>
+            <span className="name"><em>Flapjack</em> Finder</span>
+          </div>
+          <nav className="ff-nav">
+            <button onClick={() => window.scrollTo({top:640,behavior:"smooth"})}>Browse</button>
+            <button onClick={() => window.scrollTo({top:640,behavior:"smooth"})}>The map</button>
+            <button onClick={() => document.getElementById("mission")?.scrollIntoView({behavior:"smooth"})}>Mission</button>
+            <button onClick={() => document.getElementById("community")?.scrollIntoView({behavior:"smooth"})}>Community</button>
+            <button onClick={() => setModal("subscribe")}>Get alerts</button>
+            <button className="btn btn-pri btn-sm" onClick={() => setModal("list")}>
+              <Plus size={15} /> List your event
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      {/* hero band */}
+      <div className="ff-band">
+        <section className="ff-hero">
+          <div>
+            <div className="ff-eyebrow"><span className="rule" /><Star size={13} fill="currentColor" /> America's pancake-fundraiser directory</div>
+            <h1>Find a pancake<br/><em>fundraiser</em><br/>near you.</h1>
+            <p className="ff-lede">Nothing is more American than a stack of pancakes for a good cause. Here's every one we can find — flipped coast to coast.</p>
+            <div className="ff-meta">
+              <span>Listings from <b>hosts</b> &amp; <b>public calendars</b></span>
+              <span className="dot" /><span>Updated daily</span>
+              <span className="dot" /><span style={{display:"inline-flex",alignItems:"center",gap:5}}>Veteran-founded <FlagMini size={13} /></span>
+            </div>
+            <div className="ff-cta-row">
+              <button className="btn btn-pri ff-near" onClick={findNearMe}>
+                <Crosshair size={19} /> Pancakes near me
+              </button>
+              <button className="btn btn-out" onClick={() => setModal("subscribe")}>
+                <Bell size={16} /> Get alerts
+              </button>
+            </div>
+            <button className="ff-listbox" onClick={() => setModal("list")}>
+              <span>Hosting one? List your pancake fundraiser — <b>free</b></span>
+              <ChevronRight size={18} />
+            </button>
+          </div>
+
+          {/* poster "cover" */}
+          <div className="ff-poster" aria-hidden="true">
+            <span className="ff-flagtag">All welcome</span>
+            <div className="pbar"><Star size={12} fill="currentColor"/> Benefit breakfast <Star size={12} fill="currentColor"/></div>
+            <div className="ptitle">Pancake<br/>Breakfast</div>
+            <div className="psub">All you can eat · everyone welcome</div>
+            <div className="pill">
+              <svg width="170" height="150" viewBox="0 0 170 150" fill="none">
+                <line x1="85" y1="6" x2="85" y2="40" stroke="#38271A" strokeWidth="2"/>
+                <rect x="85" y="6" width="34" height="20" fill="#A6273A" stroke="#38271A" strokeWidth="2"/>
+                <path d="M85 9 l4 4 l-4 4 l4 4" stroke="#FFFCF4" strokeWidth="1.6" fill="none"/>
+                <ellipse cx="85" cy="52" rx="18" ry="9" fill="#FFFCF4" stroke="#38271A" strokeWidth="2"/>
+                <path d="M77 50 q8 6 16 0" stroke="#CD7C2C" strokeWidth="2" fill="none"/>
+                {[66,82,98,114].map((cy,i)=>(
+                  <g key={i}>
+                    <ellipse cx="85" cy={cy} rx={40-i*1.5} ry="13" fill="#FBF1DC" stroke="#38271A" strokeWidth="2"/>
+                    <path d={`M${50+i*1.5} ${cy} q35 16 ${70-i*3} 0`} stroke="#CD7C2C" strokeWidth="1.6" fill="none" opacity="0.7"/>
+                  </g>
+                ))}
+                <path d="M48 118 q37 22 74 0" stroke="#7A3E12" strokeWidth="3" fill="none"/>
+              </svg>
+            </div>
+            <div className="pfoot">
+              <div className="big">To benefit your local heroes</div>
+              <div className="sm">Sat 8AM–Noon · $8 / plate · bottomless coffee</div>
+            </div>
+          </div>
+        </section>
+        <div className="ff-scroll">Scroll</div>
+      </div>
+
+      {/* stats */}
+      <div className="ff-strip">
+        <div className="ff-stat"><b>{allEvents.length}</b><span>Active listings</span></div>
+        <div className="ff-stat"><b>{new Set(allEvents.map(e=>e.state)).size}</b><span>States</span></div>
+        <div className="ff-stat"><b>{money(allEvents.reduce((s,e)=>s+e.raised,0))}</b><span>Raised so far</span></div>
+        <div className="ff-stat"><b>{allEvents.filter(e=>e.verified).length}</b><span>Verified hosts</span></div>
+      </div>
+
+      {/* America's Top 10 */}
+      <section className="ff-top">
+        <div className="ff-top-head">
+          <div>
+            <div className="ff-top-eyebrow"><span className="rule" /><FlagMini size={15} /> America's Top 25</div>
+            <h2>The most legendary independent pancake houses in America.</h2>
+          </div>
+          <p>No chains, no franchises — just locally owned griddles that have earned national devotion. Find them all on the map below, each flagged with the Stars and Stripes.</p>
+        </div>
+        <div className="ff-top-grid">
+          {TOP10.map((t) => (
+            <article className="ff-rank" key={t.rank}>
+              <div className="ff-rank-no">{String(t.rank).padStart(2, "0")}</div>
+              <div className="ff-rank-body">
+                <div className="ff-rank-name">{t.name}</div>
+                <div className="ff-rank-loc">{t.city}, {t.state}{t.since ? ` · since ${t.since}` : ""} · {t.rating.toFixed(1)}★</div>
+                <div className="ff-rank-claim">{t.claim}</div>
+                <div className="ff-rank-tags">
+                  <span className="ff-indie">Independent</span>
+                  <span className="ff-rank-sig">{t.signature}</span>
+                  {t.website && <span className="ff-rank-web">{t.website}</span>}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="ff-top-note">A curated national list — hours, prices, and waits change, so check with each spot before you go.</p>
+      </section>
+
+      {/* main */}
+      <main className="ff-main">
+        <aside className="ff-rail">
+          <h3><Search size={16}/> Filter the stack</h3>
+          <div className="ff-search">
+            <Search size={15} color="#7a6150" />
+            <input placeholder="Search town, cause, host…" value={query}
+              onChange={(e)=>setQuery(e.target.value)} />
+          </div>
+
+          <div className="ff-flabel">Find near you</div>
+          <select className="ff-loc" value={locLabel}
+            onChange={(e)=>{
+              const c = CITIES.find(c=>c.name===e.target.value);
+              if (c){ setUserLoc(c); setLocLabel(c.name); } else if(e.target.value==="gps"){ findNearMe(); }
+              else { setUserLoc(null); setLocLabel(""); }
+            }}>
+            <option value="">Anywhere in the US</option>
+            <option value="gps">Use my location</option>
+            {CITIES.map(c=> <option key={c.name} value={c.name}>{c.name}</option>)}
+          </select>
+
+          {userLoc && (
+            <>
+              <div className="ff-flabel">Within {maxDist.toLocaleString()} miles</div>
+              <input className="ff-range" type="range" min="100" max="3000" step="100"
+                value={maxDist} onChange={(e)=>setMaxDist(+e.target.value)} />
+            </>
+          )}
+
+          <div className="ff-flabel">When</div>
+          <div className="ff-chips">
+            {[["all","Any time"],["week","This week"],["month","This month"]].map(([v,l])=>(
+              <button key={v} className="ff-chip" data-on={when===v} onClick={()=>setWhen(v)}>{l}</button>
+            ))}
+          </div>
+
+          <div className="ff-flabel">Cause</div>
+          <div className="ff-chips">
+            {CAUSES.map(c=>(
+              <button key={c} className="ff-chip" data-on={cause===c}
+                onClick={()=>setCause(cause===c?null:c)}>{c}</button>
+            ))}
+          </div>
+
+          <div className="ff-flabel">Format</div>
+          <div className="ff-chips">
+            {FORMATS.map(f=>(
+              <button key={f} className="ff-chip" data-on={format===f}
+                onClick={()=>setFormat(format===f?null:f)}>{f}</button>
+            ))}
+          </div>
+
+          <div className="ff-flabel">Dietary</div>
+          <div className="ff-chips">
+            <button className="ff-chip" data-on={diet.gf} onClick={()=>setDiet(d=>({...d,gf:!d.gf}))}>
+              <Wheat size={13}/> Gluten-free</button>
+            <button className="ff-chip" data-on={diet.vegan} onClick={()=>setDiet(d=>({...d,vegan:!d.vegan}))}>
+              <Leaf size={13}/> Vegan</button>
+          </div>
+
+          {activeFilters && (
+            <button className="btn btn-gho btn-sm ff-clear" onClick={clearAll}>
+              <X size={14}/> Clear filters</button>
+          )}
+        </aside>
+
+        <section>
+          <div className="ff-rhead">
+            <h2>{results.length} fundraiser{results.length!==1?"s":""}{userLoc?` near ${locLabel}`:""}</h2>
+            <span className="sub">{userLoc?"sorted by distance":"sorted by date"}</span>
+          </div>
+
+          <MapPanel fundraisers={results} houses={mapHouses} legends={TOP10} userLoc={userLoc}
+            onNearMe={findNearMe}
+            onSelectEvent={(id)=> setSelected(allEvents.find(x=>String(x.id)===String(id)) || null)} />
+
+          <div className="ff-grid">
+            {results.length === 0 && (
+              <div className="ff-empty">
+                <h3>No flapjacks match — yet.</h3>
+                <p>Try widening the distance or clearing a filter. Or be the first to host one here.</p>
+                <button className="btn btn-pri btn-sm" style={{marginTop:14}}
+                  onClick={()=>setModal("list")}><Plus size={14}/> List your event</button>
+              </div>
+            )}
+            {results.map((e)=>(
+              <article key={e.id} className="ff-tk" onClick={()=>setSelected(e)}>
+                <span className="ff-tk-perf" />
+                <div className="ff-tk-top">
+                  <div>
+                    <div className="ff-cause">{e.cause}</div>
+                    <h3>{e.name}</h3>
+                    <p className="ff-org">{e.org}</p>
+                  </div>
+                  <span className={"ff-badge " + (e.verified ? "v" : "u")}>
+                    {e.verified ? <><BadgeCheck size={12}/>Verified</> : <><AlertCircle size={12}/>Unverified</>}
+                  </span>
+                </div>
+                <div className="ff-meta-l">
+                  <div><Calendar size={14}/> {fmtDate(e.date)} · {e.start}</div>
+                  <div><MapPin size={14}/> {e.city}, {e.state}</div>
+                  <div><Flame size={14}/> {e.format}</div>
+                </div>
+                <div className="ff-tags">
+                  {e.gf && <span className="ff-tag"><Wheat size={11}/> GF</span>}
+                  {e.vegan && <span className="ff-tag"><Leaf size={11}/> Vegan</span>}
+                  {e.source==="submitted" && e.verified===false && <span className="ff-tag">Pending review</span>}
+                </div>
+                <div className="ff-tk-foot">
+                  <div className="ff-price">{e.price===0?"Free":money(e.price)}<small>{e.price?" / plate":""}</small></div>
+                  {e.dist!=null
+                    ? <span className="ff-dist"><Navigation size={12}/> {e.dist.toLocaleString()} mi</span>
+                    : <span className="ff-dist">Details <ChevronRight size={13}/></span>}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <PancakeHouses userLoc={userLoc} locLabel={locLabel} />
+        </section>
+      </main>
+
+      <Community />
+
+      {/* founder & mission */}
+      <section className="ff-mission" id="mission">
+        <div className="ff-mission-in">
+          <div className="ff-mission-eyebrow"><span className="rule" /><FlagMini size={14} /> Founder &amp; Mission</div>
+          <h2>Show up hungry. Leave having helped your neighbors.</h2>
+          <p>Every weekend across America, church halls, VFW posts, fire stations, schools, youth sports teams,
+            and local nonprofits host pancake breakfasts to raise money for causes that matter. These events
+            bring neighbors together, support local heroes, and keep community traditions alive—but they're
+            often hard to find unless you know someone involved.</p>
+          <p className="ff-mission-lead">That's why we created <em>The All-American Flapjack Finder.</em></p>
+          <p>Our mission is simple: help people discover pancake breakfasts and fundraising events happening
+            in their own communities. Whether you're looking to support a volunteer fire department, a veterans'
+            organization, a school booster club, or a local charity, Flapjack Finder makes it easy to find a
+            stack of pancakes that does a little good.</p>
+          <p>Because sometimes the most American thing you can do is show up hungry and leave having helped
+            your neighbors.</p>
+          <div className="ff-mission-tag">Find pancakes. Support your community. Make a difference. <span style={{fontSize:24}}>🥞</span> <FlagMini size={20} /></div>
+          <div className="ff-vet"><FlagMini size={15} /> Founded by a U.S. Army veteran</div>
+        </div>
+      </section>
+
+      <footer className="ff-foot">
+        <div className="ff-vet"><FlagMini size={15} /> Founded by a U.S. Army veteran</div>
+        <div className="fline">Nothing is more American than a <b>pancake fundraiser</b>.</div>
+        <div className="ff-foot-links">
+          <a href="mailto:themorningmind@gmail.com?subject=Flapjack%20Finder%20question">Contact us</a>
+          <button onClick={() => document.getElementById("community")?.scrollIntoView({behavior:"smooth"})}>Community</button>
+          <button onClick={() => setModal("policy")}>Privacy &amp; Terms</button>
+        </div>
+        <p className="ff-foot-disc">Flapjack Finder is an independent directory operated by The Morning Mind LLC
+          (San Antonio, TX). Listings come from organizers and public calendars and may be unverified — always
+          confirm details with the organizer before attending. We are not affiliated with or endorsed by the
+          venues or organizations listed, and the Top 25 reflects our editorial opinion. This site does not
+          provide legal, financial, or medical advice. Questions? <a href="mailto:themorningmind@gmail.com?subject=Flapjack%20Finder%20question"
+          style={{color:"var(--gold)",fontWeight:600}}>themorningmind@gmail.com</a>. © 2026 The Morning Mind LLC.</p>
+      </footer>
+
+      {selected && (
+        <DetailModal e={selected}
+          onClose={()=>setSelected(null)}
+          onClaim={()=>{ setSelected(null); ping("Claim request sent to our team"); }}
+          onSub={()=>{ setSelected(null); setModal("subscribe"); }} />
+      )}
+      {modal==="subscribe" && (
+        <SubscribeModal onClose={()=>setModal(null)}
+          onDone={(where)=>{ setModal(null); ping(`You're subscribed — alerts for ${where}`); }} />
+      )}
+      {modal==="list" && (
+        <ListEventModal onClose={()=>setModal(null)}
+          onSubmit={(ev)=>{ setExtra(x=>[ev,...x]); setModal(null); ping("Listed! It's live as 'pending review.'"); }} />
+      )}
+      {modal==="policy" && <PolicyModal onClose={()=>setModal(null)} />}
+      {toast && (<div className="ff-toast"><CheckCircle2 size={17} color="#F4C24A"/> {toast}</div>)}
+    </div>
+  );
+}
+
+/* ----------------------------- detail modal ----------------------------- */
+function DetailModal({ e, onClose, onClaim, onSub }) {
+  const pct = Math.min(100, Math.round((e.raised / e.goal) * 100));
+  return (
+    <div className="ff-ov" onClick={onClose}>
+      <div className="ff-modal" onClick={(ev)=>ev.stopPropagation()}>
+        <div className="ff-mhd"><h2>Event details</h2>
+          <button className="ff-x" onClick={onClose}><X size={18}/></button></div>
+        <div className="ff-mbody ff-det">
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12}}>
+            <div>
+              <div className="ff-det-cause">{e.cause}</div>
+              <h2>{e.name}</h2>
+              <p className="ff-det-org">{e.org}</p>
+            </div>
+            <span className={"ff-badge " + (e.verified ? "v" : "u")}>
+              {e.verified ? <><BadgeCheck size={12}/>Verified host</> : <><AlertCircle size={12}/>Unverified</>}
+            </span>
+          </div>
+          <div className="ff-det-grid">
+            <div className="ff-det-cell"><div className="k">Date</div>
+              <div className="val"><Calendar size={15} color="#B5611E"/>{fmtDate(e.date)}</div></div>
+            <div className="ff-det-cell"><div className="k">Time</div>
+              <div className="val"><Clock size={15} color="#B5611E"/>{e.start} – {e.end}</div></div>
+            <div className="ff-det-cell"><div className="k">Where</div>
+              <div className="val"><MapPin size={15} color="#B5611E"/>{e.city}, {e.state}
+                {e.dist!=null && <span className="mono" style={{fontSize:12,color:"#7a6150"}}>· {e.dist} mi</span>}</div></div>
+            <div className="ff-det-cell"><div className="k">Plate</div>
+              <div className="val"><Flame size={15} color="#B5611E"/>{e.price?money(e.price):"Free"} · {e.format}</div></div>
+          </div>
+          <div className="ff-det-menu"><b>On the griddle:</b> {e.menu}</div>
+          <div style={{marginBottom:6,fontSize:13,fontWeight:600}}>
+            {money(e.raised)} raised of {money(e.goal)} goal · {pct}%</div>
+          <div className="ff-prog"><i style={{width:pct+"%"}} /></div>
+
+          {(e.phone || e.email || e.website) && (
+            <div className="ff-contact">
+              <div className="ct">Contact the organizer</div>
+              {e.phone && <div className="crow"><Phone size={15} color="#B5611E"/>
+                <a href={`tel:${e.phone.replace(/[^0-9]/g,"")}`}>{e.phone}</a></div>}
+              {e.email && <div className="crow"><Mail size={15} color="#B5611E"/>
+                <a href={`mailto:${e.email}`}>{e.email}</a></div>}
+              {e.website && <div className="crow"><Globe size={15} color="#B5611E"/>
+                <a href="#" onClick={(ev)=>ev.preventDefault()}>{e.website}</a></div>}
+            </div>
+          )}
+
+          <div style={{display:"flex",gap:10,marginTop:20,flexWrap:"wrap"}}>
+            <a className="btn btn-pri" href={e.link} target="_blank" rel="noreferrer"
+               onClick={(ev)=>{ if(e.link==="#") ev.preventDefault(); }}>
+              <Heart size={16}/> RSVP / Donate <ExternalLink size={14}/></a>
+            <button className="btn btn-gho" onClick={onSub}><Bell size={15}/> Alerts like this</button>
+          </div>
+          {!e.verified && e.source==="aggregated" && (
+            <div className="ff-claim">
+              <AlertCircle size={18} color="#7A3E12" style={{flex:"0 0 auto",marginTop:1}}/>
+              <div>This listing was auto-imported from a public calendar and hasn't been confirmed.
+                Organize it? <button onClick={onClaim} style={{background:"none",border:"none",
+                  color:"var(--syrup-d)",fontWeight:700,textDecoration:"underline",cursor:"pointer",padding:0}}>
+                  Claim &amp; verify this listing</button>.</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------- subscribe modal ----------------------------- */
+function SubscribeModal({ onClose, onDone }) {
+  const [email, setEmail] = useState("");
+  const [loc, setLoc] = useState(null);
+  const [locMsg, setLocMsg] = useState("");
+  const [radius, setRadius] = useState("25");
+  const [freq, setFreq] = useState("weekly");
+  const [causes, setCauses] = useState([]);
+  const [err, setErr] = useState("");
+
+  function useMyLoc() {
+    if (navigator.geolocation) {
+      setLocMsg("Locating…");
+      navigator.geolocation.getCurrentPosition(
+        (p) => { setLoc({ lat: p.coords.latitude, lon: p.coords.longitude }); setLocMsg("Location set"); },
+        () => setLocMsg("Couldn't read GPS — we'll alert you nationwide")
+      );
+    } else setLocMsg("Location unavailable on this device");
+  }
+  function toggle(c) { setCauses((cs) => cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]); }
+  function submit() {
+    if (!email.includes("@")) { setErr("Enter an email so we can send your alerts."); return; }
+    onDone(loc ? `within ${radius} mi of you` : "the whole country");
+  }
+
+  return (
+    <div className="ff-ov" onClick={onClose}>
+      <div className="ff-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="ff-mhd"><h2>Get pancake alerts</h2>
+          <button className="ff-x" onClick={onClose}><X size={18} /></button></div>
+        <div className="ff-mbody">
+          <p style={{ marginTop: 0, color: "#6b5240", fontSize: 14 }}>
+            Never miss a pancake fundraiser again. We'll notify you when new events are posted near you
+            or for causes you care about.</p>
+
+          <div className="ff-field"><label>Email address <span style={{ color: "var(--jam)" }}>*</span></label>
+            <input type="email" placeholder="you@example.com" value={email}
+              onChange={(e) => { setEmail(e.target.value); setErr(""); }} /></div>
+
+          <div className="ff-field"><label>Your location</label>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 4 }}>
+              <button type="button" className="ff-loc-btn" onClick={useMyLoc}>
+                <MapPin size={15} /> Use my location</button>
+              {locMsg && <span className="ff-loc-set">
+                {loc && <CheckCircle2 size={14} />} {locMsg}</span>}
+            </div></div>
+
+          <div className="ff-field"><label>Search radius</label>
+            <select value={radius} onChange={(e) => setRadius(e.target.value)}>
+              <option value="25">25 miles</option><option value="50">50 miles</option>
+              <option value="100">100 miles</option><option value="9999">Anywhere in the US</option>
+            </select></div>
+
+          <div className="ff-field"><label>Causes I care about <span className="ff-muted">(leave blank for all)</span></label>
+            <div className="ff-causegrid">
+              {CAUSES.map((c) => (
+                <button key={c} type="button" className="ff-causeitem" data-on={causes.includes(c)}
+                  onClick={() => toggle(c)}>
+                  <span className="ff-radio" />{c}</button>
+              ))}
+            </div></div>
+
+          <div className="ff-field"><label>Notification frequency</label>
+            <div className="ff-freq">
+              {[["instant", "Instant — as soon as a new event is posted"],
+                ["weekly", "Weekly digest — a summary each week"]].map(([v, l]) => (
+                <button key={v} type="button" className="ff-freqitem" data-on={freq === v}
+                  onClick={() => setFreq(v)}><span className="ff-radio" />{l}</button>
+              ))}
+            </div></div>
+
+          {err && <p style={{ color: "var(--jam)", fontSize: 13, fontWeight: 600, margin: "4px 0" }}>{err}</p>}
+          <button className="btn btn-pri" style={{ width: "100%", justifyContent: "center", marginTop: 8 }}
+            onClick={submit}><Bell size={16} /> Subscribe to alerts</button>
+          <p style={{ fontSize: 12, color: "#7a6150", marginTop: 11, textAlign: "center", lineHeight: 1.5 }}>
+            Alerts are sent from <a href="mailto:themorningmind@gmail.com" style={{ color: "var(--syrup-d)", fontWeight: 600 }}>themorningmind@gmail.com</a> —
+            add us to your contacts so we don't land in spam.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------- list event modal ----------------------------- */
+const CHECKLIST = {
+  "4–6 weeks out":["Lock the date, time & venue","Confirm permits / health rules","Recruit volunteer leads","Set the fundraising goal & ticket price"],
+  "1–2 weeks out":["Order batter, syrup & supplies","Print tickets & flyers","Post to social + community boards","Confirm griddles and power"],
+  "Day before":["Pick up perishables","Prep batter & toppings stations","Set up tables, signage, donation jar"],
+  "Event day":["Stagger volunteer shifts","Run the cashier float","Thank sponsors publicly","Count proceeds & log results"],
+};
+
+function ListEventModal({ onClose, onSubmit }) {
+  const [f, setF] = useState({ name:"", org:"", cause:CAUSES[0], format:FORMATS[0],
+    city:"", state:"", date:"", start:"8:00 AM", price:"8", link:"", menu:"", gf:false, vegan:false,
+    phone:"", email:"" });
+  const [guests, setGuests] = useState(120);
+  const [perGuest, setPerGuest] = useState(3);
+  const [done, setDone] = useState({});
+  const [err, setErr] = useState("");
+  const set = (k,v)=> setF(s=>({...s,[k]:v}));
+
+  const calc = useMemo(()=>{
+    const cakes = guests * perGuest;
+    const mixLb = Math.ceil(cakes / 16);
+    const eggs = Math.ceil(cakes / 8);
+    const milkGal = Math.ceil(cakes / 64 * 10) / 10;
+    const syrupBtl = Math.ceil(guests / 12);
+    const butterLb = Math.ceil(cakes / 80);
+    const sausagePk = Math.ceil(guests * 2 / 12);
+    const coffee = Math.ceil(guests / 40);
+    const lines = [
+      ["Pancake mix", `${mixLb} lb`, mixLb*2.5],
+      ["Eggs", `${eggs} (${Math.ceil(eggs/12)} doz)`, Math.ceil(eggs/12)*3.2],
+      ["Milk", `${milkGal} gal`, milkGal*4],
+      ["Butter", `${butterLb} lb`, butterLb*4.5],
+      ["Syrup", `${syrupBtl} bottles`, syrupBtl*5.5],
+      ["Sausage", `${sausagePk} packs`, sausagePk*4],
+      ["Coffee + cups", `${coffee} batches`, coffee*9],
+      ["Plates / utensils", `${guests} sets`, guests*0.18],
+    ];
+    const cost = lines.reduce((s,l)=>s+l[2],0);
+    const revenue = guests * (+f.price || 0);
+    return { cakes, lines, cost, revenue, net: revenue - cost };
+  }, [guests, perGuest, f.price]);
+
+  const doneCount = Object.values(done).filter(Boolean).length;
+  const totalTasks = Object.values(CHECKLIST).flat().length;
+
+  function submit(){
+    if(!f.name.trim() || !f.city.trim()){ setErr("Add at least an event name and a city."); return; }
+    const city = CITIES.find(c=>c.name.toLowerCase().startsWith(f.city.trim().toLowerCase()));
+    onSubmit({
+      id: "u"+Date.now(), name:f.name, org:f.org||"Community host", cause:f.cause,
+      city:f.city, state:f.state||"US",
+      lat: city?city.lat:39.5+(Math.random()*6-3), lon: city?city.lon:-98+(Math.random()*16-8),
+      date:f.date||"2026-07-15", start:f.start, end:"11:00 AM", price:+f.price||0,
+      format:f.format, gf:f.gf, vegan:f.vegan, menu:f.menu||"Pancakes, syrup, sausage & coffee.",
+      source:"submitted", verified:false, goal: guests*(+f.price||5)*1.4, raised:0, link:f.link||"#",
+      phone:f.phone||"", email:f.email||"", website:f.link||"",
+    });
+  }
+
+  return (
+    <div className="ff-ov" onClick={onClose}>
+      <div className="ff-modal" onClick={(e)=>e.stopPropagation()} style={{maxWidth:640}}>
+        <div className="ff-mhd"><h2>List your pancake fundraiser</h2>
+          <button className="ff-x" onClick={onClose}><X size={18}/></button></div>
+        <div className="ff-mbody">
+          <div className="ff-sect"><Calendar size={16}/> Event basics</div>
+          <div className="ff-field"><label>Event name</label>
+            <input value={f.name} onChange={(e)=>{set("name",e.target.value);setErr("");}}
+              placeholder="e.g. Maple Street Firehouse Breakfast" /></div>
+          <div className="ff-field"><label>Hosting organization</label>
+            <input value={f.org} onChange={(e)=>set("org",e.target.value)} placeholder="Who's running it?" /></div>
+          <div className="ff-row2">
+            <div className="ff-field"><label>Cause</label>
+              <select value={f.cause} onChange={(e)=>set("cause",e.target.value)}>
+                {CAUSES.map(c=><option key={c}>{c}</option>)}</select></div>
+            <div className="ff-field"><label>Format</label>
+              <select value={f.format} onChange={(e)=>set("format",e.target.value)}>
+                {FORMATS.map(c=><option key={c}>{c}</option>)}</select></div>
+          </div>
+          <div className="ff-row2">
+            <div className="ff-field"><label>City</label>
+              <input value={f.city} onChange={(e)=>{set("city",e.target.value);setErr("");}} placeholder="Denver" /></div>
+            <div className="ff-field"><label>State</label>
+              <input value={f.state} onChange={(e)=>set("state",e.target.value)} placeholder="CO" maxLength={2} /></div>
+          </div>
+          <div className="ff-row2">
+            <div className="ff-field"><label>Date</label>
+              <input type="date" value={f.date} onChange={(e)=>set("date",e.target.value)} /></div>
+            <div className="ff-field"><label>Price per plate ($)</label>
+              <input type="number" min="0" value={f.price} onChange={(e)=>set("price",e.target.value)} /></div>
+          </div>
+          <div className="ff-row2">
+            <div className="ff-field"><label>Contact phone</label>
+              <input type="tel" value={f.phone} onChange={(e)=>set("phone",e.target.value)} placeholder="(555) 123-4567" /></div>
+            <div className="ff-field"><label>Contact email</label>
+              <input type="email" value={f.email} onChange={(e)=>set("email",e.target.value)} placeholder="info@yourgroup.org" /></div>
+          </div>
+          <div className="ff-field"><label>Website or RSVP link</label>
+            <input value={f.link==="#"?"":f.link} onChange={(e)=>set("link",e.target.value)} placeholder="yourgroup.org/pancakes" /></div>
+          <div className="ff-field"><label>What's on the menu</label>
+            <textarea rows={2} value={f.menu} onChange={(e)=>set("menu",e.target.value)}
+              placeholder="Buttermilk pancakes, real syrup, sausage, coffee & juice…" /></div>
+          <div className="ff-field"><label>Dietary options</label>
+            <div className="ff-checkrow">
+              <label className="ff-check" style={{cursor:"pointer"}}>
+                <input type="checkbox" checked={f.gf} onChange={(e)=>set("gf",e.target.checked)} /> Gluten-free</label>
+              <label className="ff-check" style={{cursor:"pointer"}}>
+                <input type="checkbox" checked={f.vegan} onChange={(e)=>set("vegan",e.target.checked)} /> Vegan</label>
+            </div></div>
+
+          <div className="ff-sect"><Flame size={16}/> Supplies &amp; cost estimate</div>
+          <div className="ff-calc">
+            <div className="ff-calc-in">
+              <div className="ff-field" style={{margin:0}}><label>Expected guests</label>
+                <input type="number" min="1" value={guests}
+                  onChange={(e)=>setGuests(Math.max(1,+e.target.value||1))} /></div>
+              <div className="ff-field" style={{margin:0}}><label>Pancakes / guest</label>
+                <input type="number" min="1" value={perGuest}
+                  onChange={(e)=>setPerGuest(Math.max(1,+e.target.value||1))} /></div>
+            </div>
+            <table><tbody>
+              {calc.lines.map((l)=>(
+                <tr key={l[0]}><td>{l[0]}</td><td style={{color:"#6b5240"}}>{l[1]}</td><td>{money(l[2])}</td></tr>
+              ))}
+            </tbody></table>
+            <div className="ff-calc-sum">
+              <div><b>{calc.cakes.toLocaleString()}</b><span>pancakes</span></div>
+              <div><b>{money(calc.cost)}</b><span>est. cost</span></div>
+              <div><b className={calc.net>=0?"ff-net-pos":"ff-net-neg"}>{money(calc.net)}</b><span>projected net</span></div>
+            </div>
+            <p style={{fontSize:11.5,color:"#7a6150",margin:"12px 0 0",fontFamily:"'DM Mono',monospace"}}>
+              At {money(+f.price||0)}/plate × {guests} guests = {money(calc.revenue)} revenue. Tune with your real suppliers.</p>
+          </div>
+
+          <div className="ff-sect"><CheckCircle2 size={16}/> Planning checklist
+            <span style={{marginLeft:"auto",fontFamily:"'DM Mono',monospace",fontSize:12,fontWeight:400,color:"#6b5240"}}>
+              {doneCount}/{totalTasks} done</span></div>
+          {Object.entries(CHECKLIST).map(([group,items])=>(
+            <div className="ff-cl-group" key={group}>
+              <p>{group}</p>
+              {items.map((t)=>{
+                const key = group+t; const isDone = !!done[key];
+                return (
+                  <div key={t} className="ff-cl-item" data-done={isDone}
+                    onClick={()=>setDone(d=>({...d,[key]:!d[key]}))}>
+                    <span className="ff-cl-box">{isDone && <CheckCircle2 size={14} color="#fff"/>}</span>
+                    {t}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+
+          {err && <p style={{color:"var(--jam)",fontSize:13,fontWeight:600}}>{err}</p>}
+          <button className="btn btn-pri" style={{width:"100%",justifyContent:"center",marginTop:10}}
+            onClick={submit}><Plus size={16}/> Publish listing</button>
+          <p style={{fontSize:12,color:"#7a6150",textAlign:"center",marginTop:10}}>
+            New listings appear as "pending review" until our team verifies the host.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------- pancake houses (no-fundraiser fallback) ----------------------------- */
+function PancakeHouses({ userLoc, locLabel }) {
+  const [seed, setSeed] = useState(1);
+  const [open, setOpen] = useState(null);
+
+  const list = useMemo(() => {
+    const l = HOUSES.map((h) => {
+      const r = Math.abs(Math.sin(h.id * 12.9898 + seed * 4.1414));
+      return { ...h, dist: userLoc ? haversine(userLoc, h) : null,
+        openNow: h.hours.includes("24") ? true : r > 0.2,
+        wait: 5 + Math.round(r * 22) };
+    });
+    l.sort((a, b) => userLoc ? a.dist - b.dist : (b.value - a.value) || (b.rating - a.rating));
+    return l;
+  }, [userLoc, seed]);
+
+  const shown = list.slice(0, 12);
+
+  const bestId = useMemo(
+    () => shown.reduce((m, h) => (h.value > (m ? m.value : -1) ? h : m), null)?.id,
+    [shown]
+  );
+
+  return (
+    <>
+      <div className="ff-houses-head">
+        <div>
+          <h2>Craving pancakes right now?</h2>
+          <p>No fundraiser within reach today? These independent, locally owned pancake houses
+            {userLoc ? ` near ${locLabel}` : ""} are ranked by value — real prices, no chains.</p>
+        </div>
+      </div>
+
+      <div className="ff-houses">
+        <div className="ff-h-bar">
+          <div className="ff-h-live"><span className="ff-h-pulse" /> Open now · best value{userLoc ? " near you" : ""} · {list.length} spots</div>
+          <button className="ff-refresh" onClick={() => { setSeed((s) => s + 1); setOpen(null); }}>
+            <RefreshCw size={13} /> Refresh
+          </button>
+        </div>
+
+        {shown.map((h) => {
+          const isOpen = open === h.id;
+          return (
+            <React.Fragment key={h.id}>
+              <button className="ff-h-row" onClick={() => setOpen(isOpen ? null : h.id)}>
+                <span className="ff-h-tag">{h.category} — {h.city}</span>
+                <span className="ff-h-mid">
+                  <span className="ff-h-name">
+                    {h.name}
+                    {h.id === bestId && <span className="bv">Top value</span>}
+                  </span>
+                  <span className="ff-h-sig">Known for {h.signature}</span>
+                </span>
+                <span className="ff-h-meta">
+                  <span className="ff-h-price">{"$".repeat(h.price)}</span>
+                  <span>{h.rating.toFixed(1)}★</span>
+                  {h.dist != null && <span>{h.dist} mi</span>}
+                  <span className={"ff-h-open" + (h.openNow ? "" : " closed")}>
+                    <i />{h.openNow ? `~${h.wait}m` : "Closed"}</span>
+                </span>
+              </button>
+              {isOpen && (
+                <div className="ff-h-detail">
+                  <div className="drow"><MapPin size={14} color="#CD7C2C" /> {h.address}</div>
+                  <div className="drow"><Clock size={14} color="#CD7C2C" /> {h.hours}</div>
+                  <div className="drow"><Utensils size={14} color="#CD7C2C" /> {h.note}</div>
+                  <div className="drow"><Phone size={14} color="#CD7C2C" />
+                    <a href={`tel:${h.phone.replace(/[^0-9]/g,"")}`}>{h.phone}</a></div>
+                  <div className="drow"><Globe size={14} color="#CD7C2C" />
+                    <a href="#" onClick={(e) => e.preventDefault()}>{h.website}</a></div>
+                  <div className="drow"><Navigation size={14} color="#CD7C2C" />
+                    <a href="#" onClick={(e) => e.preventDefault()}>Get directions</a></div>
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/* ----------------------------- interactive map (Leaflet + OpenStreetMap) ----------------------------- */
+function loadLeaflet() {
+  if (typeof window !== "undefined" && window.L) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (!document.querySelector("link[data-leaflet]")) {
+      const css = document.createElement("link");
+      css.rel = "stylesheet"; css.setAttribute("data-leaflet", "1");
+      css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+      document.head.appendChild(css);
+    }
+    const existing = document.querySelector("script[data-leaflet]");
+    if (existing) { existing.addEventListener("load", () => resolve()); return; }
+    const s = document.createElement("script");
+    s.setAttribute("data-leaflet", "1");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    s.onload = () => resolve(); s.onerror = reject;
+    document.body.appendChild(s);
+  });
+}
+
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
+  (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+function fundPopup(e) {
+  const tel = (e.phone || "").replace(/[^0-9]/g, "");
+  return `<div class="ffpop">
+    <div class="ffpop-type">${esc(e.cause)} · fundraiser${e.verified ? " · verified" : ""}</div>
+    <div class="ffpop-name">${esc(e.name)}</div>
+    <div class="ffpop-org">${esc(e.org)}</div>
+    <div class="ffpop-meta">${esc(fmtDate(e.date))} · ${esc(e.start)}</div>
+    <div class="ffpop-meta">${esc(e.city)}, ${esc(e.state)}${e.dist != null ? " · " + e.dist + " mi" : ""}</div>
+    <div class="ffpop-meta">${e.price ? esc(money(e.price)) + " / plate" : "Free"} · ${esc(e.format)}</div>
+    ${e.phone ? `<div class="ffpop-meta">☎ <a href="tel:${tel}">${esc(e.phone)}</a></div>` : ""}
+    <button class="ffpop-btn" data-id="${esc(e.id)}">View full details</button>
+  </div>`;
+}
+
+function housePopup(h) {
+  const tel = (h.phone || "").replace(/[^0-9]/g, "");
+  return `<div class="ffpop">
+    <div class="ffpop-type">${esc(h.category)} · pancake house</div>
+    <div class="ffpop-name">${esc(h.name)}</div>
+    <div class="ffpop-meta">${"$".repeat(h.price)} · ${h.rating.toFixed(1)}★${h.dist != null ? " · " + h.dist + " mi" : ""}</div>
+    <div class="ffpop-meta">${esc(h.city)}, ${esc(h.state)} · ${esc(h.hours)}</div>
+    <div class="ffpop-meta">Known for ${esc(h.signature)}</div>
+    ${h.phone ? `<div class="ffpop-meta">☎ <a href="tel:${tel}">${esc(h.phone)}</a></div>` : ""}
+    ${h.website ? `<div class="ffpop-meta">🌐 ${esc(h.website)}</div>` : ""}
+  </div>`;
+}
+
+function legendPopup(t) {
+  return `<div class="ffpop">
+    <div class="ffpop-type">${FLAG_SVG} America's Top 25 · #${t.rank}</div>
+    <div class="ffpop-name">${esc(t.name)}</div>
+    <div class="ffpop-org">${esc(t.city)}, ${esc(t.state)}${t.since ? " · since " + esc(t.since) : ""}</div>
+    <div class="ffpop-meta">${t.rating.toFixed(1)}★ · independent</div>
+    <div class="ffpop-meta">Known for ${esc(t.signature)}</div>
+    ${t.website ? `<div class="ffpop-meta">🌐 ${esc(t.website)}</div>` : ""}
+  </div>`;
+}
+
+function MapPanel({ fundraisers, houses, legends = [], userLoc, onNearMe, onSelectEvent }) {
+  const elRef = useRef(null), mapRef = useRef(null);
+  const fgRef = useRef(null), hgRef = useRef(null), lgRef = useRef(null), userRef = useRef(null);
+  const selRef = useRef(onSelectEvent);
+  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.L);
+  const [show, setShow] = useState({ fund: true, house: true, legend: true, verifiedOnly: false });
+
+  useEffect(() => { selRef.current = onSelectEvent; }, [onSelectEvent]);
+  useEffect(() => { let on = true; loadLeaflet().then(() => { if (on) setReady(true); }).catch(() => {}); return () => { on = false; }; }, []);
+
+  useEffect(() => {
+    if (!ready || mapRef.current || !elRef.current || !window.L) return;
+    const L = window.L;
+    const map = L.map(elRef.current, { scrollWheelZoom: true, zoomControl: true }).setView([39.5, -98.35], 4);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors", maxZoom: 18 }).addTo(map);
+    fgRef.current = L.layerGroup().addTo(map);
+    hgRef.current = L.layerGroup().addTo(map);
+    lgRef.current = L.layerGroup().addTo(map);
+    map.on("popupopen", (ev) => {
+      const node = ev.popup.getElement();
+      const btn = node && node.querySelector(".ffpop-btn");
+      if (btn) btn.onclick = () => selRef.current && selRef.current(btn.getAttribute("data-id"));
+    });
+    mapRef.current = map;
+    setTimeout(() => map.invalidateSize(), 150);
+  }, [ready]);
+
+  useEffect(() => {
+    if (!mapRef.current || !window.L) return;
+    const L = window.L;
+    const icon = (cls, emoji) => L.divIcon({ className: "ffpin-wrap",
+      html: `<div class="ffpin ${cls}"><span>${emoji}</span></div>`,
+      iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -30] });
+    fgRef.current.clearLayers(); hgRef.current.clearLayers(); lgRef.current.clearLayers();
+    if (show.fund) fundraisers.forEach((e) => {
+      if (show.verifiedOnly && !e.verified) return;
+      L.marker([e.lat, e.lon], { icon: icon(e.verified ? "ffpin-green" : "ffpin-gold", "🥞") })
+        .bindPopup(fundPopup(e)).addTo(fgRef.current);
+    });
+    if (show.house) houses.forEach((h) => {
+      L.marker([h.lat, h.lon], { icon: icon("ffpin-jam", "🍴") })
+        .bindPopup(housePopup(h)).addTo(hgRef.current);
+    });
+    if (show.legend) legends.forEach((t) => {
+      L.marker([t.lat, t.lon], { icon: icon("ffpin-star", FLAG_SVG), zIndexOffset: 1000 })
+        .bindPopup(legendPopup(t)).addTo(lgRef.current);
+    });
+  }, [ready, fundraisers, houses, legends, show]);
+
+  useEffect(() => {
+    if (!mapRef.current || !window.L || !userLoc) return;
+    const L = window.L, map = mapRef.current;
+    if (userRef.current) map.removeLayer(userRef.current);
+    userRef.current = L.circleMarker([userLoc.lat, userLoc.lon], {
+      radius: 9, color: "#A6273A", weight: 3, fillColor: "#A6273A", fillOpacity: 0.3 })
+      .bindPopup("<div class='ffpop'><div class='ffpop-name'>You are here</div></div>").addTo(map);
+    map.flyTo([userLoc.lat, userLoc.lon], 9, { duration: 1 });
+  }, [userLoc, ready]);
+
+  return (
+    <div className="ff-mapwrap">
+      <div className="ff-maptop">
+        <b>The national griddle map</b>
+        <div className="ff-maptoggles">
+          <button className="ff-mtog" data-on={show.fund} onClick={() => setShow((s) => ({ ...s, fund: !s.fund }))}>
+            <span className="sw" style={{ background: "#5C7A4A" }} /> Fundraisers</button>
+          <button className="ff-mtog" data-on={show.house} onClick={() => setShow((s) => ({ ...s, house: !s.house }))}>
+            <span className="sw" style={{ background: "#A6273A" }} /> Pancake houses</button>
+          <button className="ff-mtog" data-on={show.legend} onClick={() => setShow((s) => ({ ...s, legend: !s.legend }))}>
+            <FlagMini size={15} /> Top 25 in America</button>
+          <button className="ff-mtog" data-on={show.verifiedOnly} onClick={() => setShow((s) => ({ ...s, verifiedOnly: !s.verifiedOnly }))}>
+            <BadgeCheck size={13} /> Verified only</button>
+          <button className="ff-mapnear" onClick={onNearMe}><Crosshair size={14} /> Near me</button>
+        </div>
+      </div>
+      <div className="ff-leaflet" ref={elRef}>
+        {!ready && <div className="ff-maploading">Loading map…</div>}
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------- US flag (SVG, renders everywhere) ----------------------------- */
+const FLAG_SVG = '<svg width="16" height="11" viewBox="0 0 19 13" style="display:inline-block;vertical-align:middle;border-radius:1px"><rect width="19" height="13" fill="#fff"/><rect y="0" width="19" height="1" fill="#B22234"/><rect y="2" width="19" height="1" fill="#B22234"/><rect y="4" width="19" height="1" fill="#B22234"/><rect y="6" width="19" height="1" fill="#B22234"/><rect y="8" width="19" height="1" fill="#B22234"/><rect y="10" width="19" height="1" fill="#B22234"/><rect y="12" width="19" height="1" fill="#B22234"/><rect width="8" height="7" fill="#3C3B6E"/><rect width="19" height="13" fill="none" stroke="#38271A" stroke-width="0.6"/></svg>';
+
+function FlagMini({ size = 16 }) {
+  const h = Math.round(size * 0.68);
+  return (
+    <svg width={size} height={h} viewBox="0 0 19 13"
+      style={{ display: "inline-block", verticalAlign: "middle", borderRadius: 1, flex: "0 0 auto" }}
+      role="img" aria-label="US flag">
+      <rect width="19" height="13" fill="#fff" />
+      {[0, 2, 4, 6, 8, 10, 12].map((y) => <rect key={y} y={y} width="19" height="1" fill="#B22234" />)}
+      <rect width="8" height="7" fill="#3C3B6E" />
+      {[1.3, 3.1, 4.9].map((cx) => [1.3, 3.1, 4.9].map((cy) => (
+        <circle key={cx + "-" + cy} cx={cx} cy={cy} r="0.45" fill="#fff" />
+      )))}
+      <rect width="19" height="13" fill="none" stroke="#38271A" strokeWidth="0.6" />
+    </svg>
+  );
+}
+
+/* ----------------------------- community forum ----------------------------- */
+function Community() {
+  const seed = [
+    {id:"s1",name:"Marcy D.",place:"Dayton, OH",text:"Our volunteer fire dept breakfast raised $4,200 this year — we listed it here and had our biggest turnout ever. Thank you!",photo:null,time:"2 days ago"},
+    {id:"s2",name:"Coach Dave",place:"Provo, UT",text:"Found a Scout troop pancake fundraiser two towns over and took the whole team. Great cause, great stacks.",photo:null,time:"4 days ago"},
+    {id:"s3",name:"Lola R.",place:"Savannah, GA",text:"Best blueberry pancakes at the church social this weekend. 🥞 Already marked my calendar for next month.",photo:null,time:"1 week ago"},
+    {id:"s4",name:"Tom V.",place:"San Antonio, TX",text:"VFW post breakfast was packed. Proud to see neighbors showing up for our veterans. See you next month.",photo:null,time:"1 week ago"},
+  ];
+  const [posts, setPosts] = useState(seed);
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [photo, setPhoto] = useState(null);
+  const [err, setErr] = useState("");
+
+  function onPhoto(e) {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => setPhoto(r.result);
+    r.readAsDataURL(f);
+  }
+  function post() {
+    if (!name.trim() || !text.trim()) { setErr("Add your name and a comment."); return; }
+    setPosts((p) => [{ id: "u" + Date.now(), name: name.trim(), place: "", text: text.trim(), photo, time: "Just now" }, ...p]);
+    setName(""); setText(""); setPhoto(null); setErr("");
+  }
+
+  return (
+    <section className="ff-comm" id="community">
+      <div className="ff-comm-head">
+        <div className="ff-comm-eyebrow"><span className="rule" /> The community griddle</div>
+        <h2>Share your stack.</h2>
+        <p>Post a photo from a breakfast you attended or leave a note for fellow flapjack fans — real people, real fundraisers, real syrup.</p>
+      </div>
+      <div className="ff-comm-grid">
+        <div className="ff-postbox">
+          <h3>Add to the feed</h3>
+          <div className="ff-field"><label>Your name</label>
+            <input value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} placeholder="First name, last initial" /></div>
+          <div className="ff-field"><label>Comment</label>
+            <textarea rows={3} value={text} onChange={(e) => { setText(e.target.value); setErr(""); }} placeholder="How were the pancakes? Which fundraiser?" /></div>
+          <div className="ff-field"><label>Photo <span className="ff-muted">(optional)</span></label>
+            <label className="ff-photo-drop"><Camera size={16} /> {photo ? "Change photo" : "Tap to add a photo"}
+              <input type="file" accept="image/*" onChange={onPhoto} style={{ display: "none" }} /></label>
+            {photo && <img className="ff-photo-prev" src={photo} alt="preview" />}
+          </div>
+          {err && <p style={{ color: "var(--jam)", fontSize: 13, fontWeight: 600 }}>{err}</p>}
+          <button className="btn btn-pri" style={{ width: "100%", justifyContent: "center", marginTop: 4 }} onClick={post}>
+            <MessageCircle size={16} /> Post to the community</button>
+          <p className="ff-comm-note">Posts appear for everyone in this session. Be kind and keep it family-friendly. Anything to report? Email themorningmind@gmail.com.</p>
+        </div>
+        <div className="ff-feed">
+          {posts.map((p) => (
+            <article className="ff-post" key={p.id}>
+              {p.photo && <img className="ff-post-img" src={p.photo} alt={"Shared by " + p.name} />}
+              <div className="ff-post-body">
+                <div className="ff-post-head">
+                  <span className="ff-avatar">{p.name.charAt(0).toUpperCase()}</span>
+                  <div>
+                    <div className="ff-post-name">{p.name}{p.place ? " · " + p.place : ""}</div>
+                    <div className="ff-post-time">{p.time}</div>
+                  </div>
+                </div>
+                <div className="ff-post-text">{p.text}</div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------- privacy & terms ----------------------------- */
+function PolicyModal({ onClose }) {
+  return (
+    <div className="ff-ov" onClick={onClose}>
+      <div className="ff-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620 }}>
+        <div className="ff-mhd"><h2>Privacy &amp; Terms</h2>
+          <button className="ff-x" onClick={onClose}><X size={18} /></button></div>
+        <div className="ff-mbody ff-policy">
+          <p className="eff">Operated by The Morning Mind LLC · San Antonio, Texas · Effective June 2026</p>
+          <p>Flapjack Finder is a community directory of pancake breakfasts and fundraising events, operated by
+            The Morning Mind LLC ("we," "us"). For any question or request, contact <a
+            href="mailto:themorningmind@gmail.com?subject=Flapjack%20Finder%20question">themorningmind@gmail.com</a>.</p>
+
+          <h3>Privacy</h3>
+          <p><b>What we collect.</b> If you subscribe to alerts, we store your email address to send updates.
+            If you list an event, we store the details you submit. If you post to the community feed, that content
+            is visible to others. We log de-identified page views to understand usage. We don't use advertising
+            trackers, and we don't sell or share your personal information.</p>
+          <p><b>How we use it.</b> To run the directory, send the alerts you request, respond to your messages,
+            improve the service, and meet legal obligations.</p>
+          <p><b>Retention.</b> Alert emails are kept until you unsubscribe; submitted listings are kept while
+            active. We delete or de-identify data when it's no longer needed.</p>
+          <p><b>Security.</b> We use reasonable safeguards, including encryption in transit and at rest. No system
+            is perfectly secure. In the event of a breach we will notify affected users and authorities as
+            required by law, including the Texas Identity Theft Enforcement and Protection Act.</p>
+          <p><b>Your rights.</b> You may access, correct, or delete your data by emailing us (we respond within
+            45 days) and unsubscribe at any time. Texas residents (TDPSA) and California residents (CCPA/CPRA)
+            have additional rights to access, correct, delete, and opt out of any sale of personal data or
+            targeted advertising — we do neither.</p>
+          <p><b>Children.</b> This service is not directed to children under 18, and we don't knowingly collect
+            data from children under 13 (COPPA). Contact us to remove any such data.</p>
+
+          <h3>Terms of use</h3>
+          <p><b>As-is directory.</b> Listings come from organizers and public calendars and are provided "as is."
+            Auto-imported listings are unverified until a host confirms them. Times, prices, and details change —
+            always confirm with the organizer before you go. Nothing here is professional, legal, financial, or
+            medical advice.</p>
+          <p><b>Not affiliated.</b> We are not affiliated with, endorsed by, or sponsored by the venues,
+            restaurants, or organizations listed. All names and trademarks belong to their owners and are used
+            for identification only. The "Top 25" list is our independent editorial opinion, not paid placement.</p>
+          <p><b>Community conduct.</b> You agree not to post unlawful, abusive, or infringing content, and not to
+            scrape, disrupt, or reverse engineer the service. We may remove content or restrict access at our
+            discretion.</p>
+          <p><b>Liability.</b> To the maximum extent permitted by law, we are not liable for indirect or
+            consequential damages arising from your use of the site or attendance at any listed event.</p>
+          <p><b>Governing law.</b> These terms are governed by the laws of Texas; disputes will be resolved in the
+            state or federal courts of Bexar County, Texas.</p>
+          <p>We may update this policy and will post a new effective date for material changes.</p>
+
+          <button className="btn btn-pri" style={{ width: "100%", justifyContent: "center", marginTop: 6 }}
+            onClick={onClose}>Got it</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(React.createElement(FlapjackFinder));
+
+</script>
+</body>
+</html>
