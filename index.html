@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Flapjack Finder — America's Pancake-Fundraiser Directory</title>
-<meta name="description" content="Find pancake breakfasts and flapjack fundraisers near you across America. Discover community events, independent pancake houses, and America's Top 25 independent pancake institutions. Veteran-founded." />
+<meta name="description" content="Find pancake breakfasts and flapjack fundraisers near you across America — with gluten-free, vegan, and high-protein options. Veteran-founded." />
 <style>
   html,body{margin:0;padding:0;min-height:100%;background:#FBF1DC}
   #root{min-height:100vh}
@@ -32,7 +32,7 @@ import {
   MapPin, Bell, Plus, Search, X, Calendar, Clock, Heart,
   CheckCircle2, BadgeCheck, AlertCircle, Navigation, ExternalLink,
   Leaf, Wheat, Crosshair, ChevronRight, Flame, Star, RefreshCw, Utensils,
-  Phone, Globe, Mail, Camera, MessageCircle
+  Phone, Globe, Mail, Camera, MessageCircle, Egg
 } from "lucide-react";
 
 /* ----------------------------- styles ----------------------------- */
@@ -339,6 +339,25 @@ const CSS = `
 .ff-mission-tag{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(20px,2.6vw,27px);color:var(--cream);margin:34px 0 26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.25}
 .ff-mission .ff-vet{margin:0}
 
+/* local top 10 (within 50 mi, 4.5 stars+) */
+.ff-local{margin:14px 0 0;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 rgba(56,39,26,.12);background:var(--card)}
+.ff-local-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1.5px solid var(--ink);background:var(--batter);flex-wrap:wrap}
+.ff-local-bar b{font-family:'Fraunces',serif;font-weight:700;font-size:16px}
+.ff-local-bar .meta{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--syrup-d)}
+.ff-local-cta{padding:28px 20px;text-align:center;color:#6b5240}
+.ff-local-cta p{margin:0 auto 16px;font-size:14px;max-width:48ch;line-height:1.5}
+.ff-local-row{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.ff-local-row:last-child{border-bottom:none}
+.ff-local-row:hover{background:rgba(205,124,44,.06)}
+.ff-local-no{font-family:'Fraunces',serif;font-weight:900;font-size:22px;color:var(--gold);width:30px;flex:0 0 auto;text-align:center}
+.ff-local-mid{flex:1;min-width:0}
+.ff-local-name{font-weight:700;font-size:15px;line-height:1.1;display:flex;align-items:center;gap:7px}
+.ff-local-sub{font-size:12.5px;color:#6b5240;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ff-local-meta{flex:0 0 auto;text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--syrup-d);display:flex;align-items:center;gap:12px;white-space:nowrap}
+.ff-local-rate{color:var(--leaf);font-weight:600}
+.ff-local-empty{padding:24px 20px;text-align:center;color:#6b5240;font-size:14px;line-height:1.5}
+@media(max-width:560px){.ff-local-sub{display:none}}
+
 /* community forum */
 .ff-comm{max-width:1200px;margin:0 auto;padding:50px 26px 8px}
 .ff-comm-head{margin-bottom:24px}
@@ -465,125 +484,125 @@ const CAUSES = ["Fire & EMS","Animals","Schools & PTA","Scouts","Church & Faith"
 const FORMATS = ["All-you-can-eat","Plated breakfast","Takeaway","Drive-thru"];
 
 const EVENTS = [
-  {id:1,name:"Firehouse Flapjack Breakfast",org:"Burlington Volunteer Fire Dept.",cause:"Fire & EMS",city:"Burlington",state:"VT",lat:44.48,lon:-73.21,date:"2026-06-27",start:"7:30 AM",end:"11:00 AM",price:10,format:"All-you-can-eat",gf:true,vegan:false,menu:"Buttermilk stacks, real Vermont maple syrup, link sausage, coffee & OJ.",source:"submitted",verified:true,goal:6000,raised:3850,link:"#",phone:"(802) 555-0017",email:"info@burlingtonvoluntee.org",website:"burlingtonvolunteerfired.org"},
-  {id:2,name:"Kiwanis Pancake Day",org:"Kiwanis Club of Austin",cause:"Community",city:"Austin",state:"TX",lat:30.27,lon:-97.74,date:"2026-07-04",start:"8:00 AM",end:"12:00 PM",price:8,format:"Plated breakfast",gf:false,vegan:true,menu:"Classic & blueberry pancakes, fruit, bacon, bottomless coffee.",source:"aggregated",verified:false,goal:10000,raised:2100,link:"#",phone:"(512) 555-0024",email:"info@kiwanisclubofausti.org",website:"kiwanisclubofaustin.org"},
-  {id:3,name:"Pancakes for Paws",org:"Rose City Animal Shelter",cause:"Animals",city:"Portland",state:"OR",lat:45.52,lon:-122.68,date:"2026-06-28",start:"9:00 AM",end:"1:00 PM",price:12,format:"All-you-can-eat",gf:true,vegan:true,menu:"Vegan oat pancakes available, berry compote, plant sausage, adoptable pups on site.",source:"submitted",verified:true,goal:8000,raised:6400,link:"#",phone:"(503) 555-0031",email:"info@rosecityanimalshel.org",website:"rosecityanimalshelter.org"},
-  {id:4,name:"Troop 88 Pancake Jamboree",org:"Scout Troop 88",cause:"Scouts",city:"Denver",state:"CO",lat:39.74,lon:-104.99,date:"2026-07-11",start:"7:00 AM",end:"10:30 AM",price:7,format:"Plated breakfast",gf:false,vegan:false,menu:"Scout-flipped flapjacks, sausage, hot chocolate. Merit-badge demos.",source:"submitted",verified:true,goal:4500,raised:1200,link:"#",phone:"(303) 555-0048",email:"info@scouttroop88.org",website:"scouttroop88.org"},
-  {id:5,name:"Shrove-Style Pancake Supper",org:"St. Mary's Parish",cause:"Church & Faith",city:"Boston",state:"MA",lat:42.36,lon:-71.06,date:"2026-06-26",start:"5:00 PM",end:"8:00 PM",price:9,format:"All-you-can-eat",gf:true,vegan:false,menu:"Pancakes & waffles, sausage, applesauce, coffee. Proceeds to mission fund.",source:"aggregated",verified:false,goal:5000,raised:900,link:"#",phone:"(617) 555-0055",email:"info@stmarysparish.org",website:"stmarysparish.org"},
-  {id:6,name:"Maple Days Community Breakfast",org:"North Star Food Bank",cause:"Food security",city:"Minneapolis",state:"MN",lat:44.98,lon:-93.27,date:"2026-07-18",start:"8:00 AM",end:"11:30 AM",price:11,format:"All-you-can-eat",gf:true,vegan:true,menu:"Sourdough & buckwheat pancakes, local syrup, eggs, fruit.",source:"submitted",verified:true,goal:12000,raised:7300,link:"#",phone:"(612) 555-0062",email:"info@northstarfoodbank.org",website:"northstarfoodbank.org"},
-  {id:7,name:"Flip for a Cure",org:"Coastline Cancer Fund",cause:"Health",city:"San Diego",state:"CA",lat:32.72,lon:-117.16,date:"2026-07-12",start:"8:30 AM",end:"12:30 PM",price:15,format:"Plated breakfast",gf:true,vegan:true,menu:"Specialty pancake bar, smoothies, raffle for a beach cruiser.",source:"aggregated",verified:false,goal:20000,raised:5600,link:"#",phone:"(619) 555-0079",email:"info@coastlinecancerfun.org",website:"coastlinecancerfund.org"},
-  {id:8,name:"Senior Center Pancake Social",org:"Music City Senior Services",cause:"Community",city:"Nashville",state:"TN",lat:36.16,lon:-86.78,date:"2026-06-30",start:"8:00 AM",end:"10:30 AM",price:6,format:"Plated breakfast",gf:false,vegan:false,menu:"Buttermilk pancakes, sausage gravy biscuits, live bluegrass.",source:"submitted",verified:true,goal:3000,raised:2400,link:"#",phone:"(615) 555-0086",email:"info@musiccityseniorser.org",website:"musiccityseniorservices.org"},
-  {id:9,name:"PTA Pancake Sunrise",org:"Lincoln Elementary PTA",cause:"Schools & PTA",city:"Chicago",state:"IL",lat:41.88,lon:-87.63,date:"2026-07-09",start:"7:30 AM",end:"10:00 AM",price:8,format:"Takeaway",gf:false,vegan:true,menu:"Grab-and-go pancake boxes, fruit cup, juice. Funds art program.",source:"submitted",verified:true,goal:7000,raised:4100,link:"#",phone:"(312) 555-0093",email:"info@lincolnelementaryp.org",website:"lincolnelementarypta.org"},
-  {id:10,name:"Rotary Sunrise Stacks",org:"Rotary Club of Phoenix",cause:"Community",city:"Phoenix",state:"AZ",lat:33.45,lon:-112.07,date:"2026-07-15",start:"6:30 AM",end:"9:30 AM",price:10,format:"Drive-thru",gf:true,vegan:false,menu:"Drive-thru pancake bundles, coffee. Clean-water project funds.",source:"aggregated",verified:false,goal:9000,raised:3300,link:"#",phone:"(602) 555-0100",email:"info@rotaryclubofphoeni.org",website:"rotaryclubofphoenix.org"},
-  {id:11,name:"Hometown Heroes Breakfast",org:"Peachtree Veterans Post",cause:"Veterans",city:"Atlanta",state:"GA",lat:33.75,lon:-84.39,date:"2026-07-04",start:"8:00 AM",end:"11:00 AM",price:12,format:"All-you-can-eat",gf:true,vegan:false,menu:"Pancakes, eggs, grits, sausage. Flag ceremony at 9.",source:"submitted",verified:true,goal:15000,raised:9800,link:"#",phone:"(404) 555-0117",email:"info@peachtreeveteransp.org",website:"peachtreeveteranspost.org"},
-  {id:12,name:"Lakeside Lions Flapjack Fry",org:"Greenlake Lions Club",cause:"Health",city:"Seattle",state:"WA",lat:47.61,lon:-122.33,date:"2026-07-19",start:"8:00 AM",end:"12:00 PM",price:9,format:"All-you-can-eat",gf:false,vegan:true,menu:"Pancakes, berries, sausage. Free vision screenings on site.",source:"submitted",verified:true,goal:6500,raised:2900,link:"#",phone:"(206) 555-0124",email:"info@greenlakelionsclub.org",website:"greenlakelionsclub.org"},
-  {id:13,name:"Griddle & Give",org:"Heartland Shelter Network",cause:"Food security",city:"Kansas City",state:"MO",lat:39.10,lon:-94.58,date:"2026-06-29",start:"8:30 AM",end:"11:00 AM",price:7,format:"Plated breakfast",gf:false,vegan:false,menu:"Pancakes, hash browns, coffee. Every plate funds three shelter meals.",source:"aggregated",verified:false,goal:8000,raised:1500,link:"#",phone:"(816) 555-0131",email:"info@heartlandshelterne.org",website:"heartlandshelternetwork.org"},
-  {id:14,name:"Coastal Pancake Run",org:"Blue Reef Conservancy",cause:"Environment",city:"Miami",state:"FL",lat:25.76,lon:-80.19,date:"2026-07-25",start:"7:00 AM",end:"10:00 AM",price:14,format:"Plated breakfast",gf:true,vegan:true,menu:"Tropical pancakes, mango, plant sausage. 5K fun-run pairing.",source:"submitted",verified:true,goal:11000,raised:4700,link:"#",phone:"(305) 555-0148",email:"info@bluereefconservanc.org",website:"bluereefconservancy.org"},
-  {id:15,name:"Harvest Hall Pancake Supper",org:"Polk County 4-H",cause:"Scouts",city:"Des Moines",state:"IA",lat:41.59,lon:-93.62,date:"2026-07-08",start:"5:30 PM",end:"8:00 PM",price:8,format:"All-you-can-eat",gf:false,vegan:false,menu:"Pancakes, farm sausage, fresh cream. Livestock barn open.",source:"aggregated",verified:false,goal:5500,raised:2000,link:"#",phone:"(515) 555-0155",email:"info@polkcounty4h.org",website:"polkcounty4h.org"},
+  {id:1,name:"Firehouse Flapjack Breakfast",org:"Burlington Volunteer Fire Dept.",cause:"Fire & EMS",city:"Burlington",state:"VT",lat:44.48,lon:-73.21,date:"2026-06-27",start:"7:30 AM",end:"11:00 AM",price:10,format:"All-you-can-eat",gf:true,vegan:false,menu:"Buttermilk stacks, real Vermont maple syrup, link sausage, coffee & OJ.",source:"submitted",verified:true,goal:6000,raised:3850,link:"#",phone:"(802) 555-0017",email:"info@burlingtonvoluntee.org",website:"burlingtonvolunteerfired.org",protein:true},
+  {id:2,name:"Kiwanis Pancake Day",org:"Kiwanis Club of Austin",cause:"Community",city:"Austin",state:"TX",lat:30.27,lon:-97.74,date:"2026-07-04",start:"8:00 AM",end:"12:00 PM",price:8,format:"Plated breakfast",gf:false,vegan:true,menu:"Classic & blueberry pancakes, fruit, bacon, bottomless coffee.",source:"aggregated",verified:false,goal:10000,raised:2100,link:"#",phone:"(512) 555-0024",email:"info@kiwanisclubofausti.org",website:"kiwanisclubofaustin.org",protein:true},
+  {id:3,name:"Pancakes for Paws",org:"Rose City Animal Shelter",cause:"Animals",city:"Portland",state:"OR",lat:45.52,lon:-122.68,date:"2026-06-28",start:"9:00 AM",end:"1:00 PM",price:12,format:"All-you-can-eat",gf:true,vegan:true,menu:"Vegan oat pancakes available, berry compote, plant sausage, adoptable pups on site.",source:"submitted",verified:true,goal:8000,raised:6400,link:"#",phone:"(503) 555-0031",email:"info@rosecityanimalshel.org",website:"rosecityanimalshelter.org",protein:true},
+  {id:4,name:"Troop 88 Pancake Jamboree",org:"Scout Troop 88",cause:"Scouts",city:"Denver",state:"CO",lat:39.74,lon:-104.99,date:"2026-07-11",start:"7:00 AM",end:"10:30 AM",price:7,format:"Plated breakfast",gf:false,vegan:false,menu:"Scout-flipped flapjacks, sausage, hot chocolate. Merit-badge demos.",source:"submitted",verified:true,goal:4500,raised:1200,link:"#",phone:"(303) 555-0048",email:"info@scouttroop88.org",website:"scouttroop88.org",protein:true},
+  {id:5,name:"Shrove-Style Pancake Supper",org:"St. Mary's Parish",cause:"Church & Faith",city:"Boston",state:"MA",lat:42.36,lon:-71.06,date:"2026-06-26",start:"5:00 PM",end:"8:00 PM",price:9,format:"All-you-can-eat",gf:true,vegan:false,menu:"Pancakes & waffles, sausage, applesauce, coffee. Proceeds to mission fund.",source:"aggregated",verified:false,goal:5000,raised:900,link:"#",phone:"(617) 555-0055",email:"info@stmarysparish.org",website:"stmarysparish.org",protein:true},
+  {id:6,name:"Maple Days Community Breakfast",org:"North Star Food Bank",cause:"Food security",city:"Minneapolis",state:"MN",lat:44.98,lon:-93.27,date:"2026-07-18",start:"8:00 AM",end:"11:30 AM",price:11,format:"All-you-can-eat",gf:true,vegan:true,menu:"Sourdough & buckwheat pancakes, local syrup, eggs, fruit.",source:"submitted",verified:true,goal:12000,raised:7300,link:"#",phone:"(612) 555-0062",email:"info@northstarfoodbank.org",website:"northstarfoodbank.org",protein:true},
+  {id:7,name:"Flip for a Cure",org:"Coastline Cancer Fund",cause:"Health",city:"San Diego",state:"CA",lat:32.72,lon:-117.16,date:"2026-07-12",start:"8:30 AM",end:"12:30 PM",price:15,format:"Plated breakfast",gf:true,vegan:true,menu:"Specialty pancake bar, smoothies, raffle for a beach cruiser.",source:"aggregated",verified:false,goal:20000,raised:5600,link:"#",phone:"(619) 555-0079",email:"info@coastlinecancerfun.org",website:"coastlinecancerfund.org",protein:false},
+  {id:8,name:"Senior Center Pancake Social",org:"Music City Senior Services",cause:"Community",city:"Nashville",state:"TN",lat:36.16,lon:-86.78,date:"2026-06-30",start:"8:00 AM",end:"10:30 AM",price:6,format:"Plated breakfast",gf:false,vegan:false,menu:"Buttermilk pancakes, sausage gravy biscuits, live bluegrass.",source:"submitted",verified:true,goal:3000,raised:2400,link:"#",phone:"(615) 555-0086",email:"info@musiccityseniorser.org",website:"musiccityseniorservices.org",protein:true},
+  {id:9,name:"PTA Pancake Sunrise",org:"Lincoln Elementary PTA",cause:"Schools & PTA",city:"Chicago",state:"IL",lat:41.88,lon:-87.63,date:"2026-07-09",start:"7:30 AM",end:"10:00 AM",price:8,format:"Takeaway",gf:false,vegan:true,menu:"Grab-and-go pancake boxes, fruit cup, juice. Funds art program.",source:"submitted",verified:true,goal:7000,raised:4100,link:"#",phone:"(312) 555-0093",email:"info@lincolnelementaryp.org",website:"lincolnelementarypta.org",protein:false},
+  {id:10,name:"Rotary Sunrise Stacks",org:"Rotary Club of Phoenix",cause:"Community",city:"Phoenix",state:"AZ",lat:33.45,lon:-112.07,date:"2026-07-15",start:"6:30 AM",end:"9:30 AM",price:10,format:"Drive-thru",gf:true,vegan:false,menu:"Drive-thru pancake bundles, coffee. Clean-water project funds.",source:"aggregated",verified:false,goal:9000,raised:3300,link:"#",phone:"(602) 555-0100",email:"info@rotaryclubofphoeni.org",website:"rotaryclubofphoenix.org",protein:false},
+  {id:11,name:"Hometown Heroes Breakfast",org:"Peachtree Veterans Post",cause:"Veterans",city:"Atlanta",state:"GA",lat:33.75,lon:-84.39,date:"2026-07-04",start:"8:00 AM",end:"11:00 AM",price:12,format:"All-you-can-eat",gf:true,vegan:false,menu:"Pancakes, eggs, grits, sausage. Flag ceremony at 9.",source:"submitted",verified:true,goal:15000,raised:9800,link:"#",phone:"(404) 555-0117",email:"info@peachtreeveteransp.org",website:"peachtreeveteranspost.org",protein:true},
+  {id:12,name:"Lakeside Lions Flapjack Fry",org:"Greenlake Lions Club",cause:"Health",city:"Seattle",state:"WA",lat:47.61,lon:-122.33,date:"2026-07-19",start:"8:00 AM",end:"12:00 PM",price:9,format:"All-you-can-eat",gf:false,vegan:true,menu:"Pancakes, berries, sausage. Free vision screenings on site.",source:"submitted",verified:true,goal:6500,raised:2900,link:"#",phone:"(206) 555-0124",email:"info@greenlakelionsclub.org",website:"greenlakelionsclub.org",protein:true},
+  {id:13,name:"Griddle & Give",org:"Heartland Shelter Network",cause:"Food security",city:"Kansas City",state:"MO",lat:39.10,lon:-94.58,date:"2026-06-29",start:"8:30 AM",end:"11:00 AM",price:7,format:"Plated breakfast",gf:false,vegan:false,menu:"Pancakes, hash browns, coffee. Every plate funds three shelter meals.",source:"aggregated",verified:false,goal:8000,raised:1500,link:"#",phone:"(816) 555-0131",email:"info@heartlandshelterne.org",website:"heartlandshelternetwork.org",protein:false},
+  {id:14,name:"Coastal Pancake Run",org:"Blue Reef Conservancy",cause:"Environment",city:"Miami",state:"FL",lat:25.76,lon:-80.19,date:"2026-07-25",start:"7:00 AM",end:"10:00 AM",price:14,format:"Plated breakfast",gf:true,vegan:true,menu:"Tropical pancakes, mango, plant sausage. 5K fun-run pairing.",source:"submitted",verified:true,goal:11000,raised:4700,link:"#",phone:"(305) 555-0148",email:"info@bluereefconservanc.org",website:"bluereefconservancy.org",protein:true},
+  {id:15,name:"Harvest Hall Pancake Supper",org:"Polk County 4-H",cause:"Scouts",city:"Des Moines",state:"IA",lat:41.59,lon:-93.62,date:"2026-07-08",start:"5:30 PM",end:"8:00 PM",price:8,format:"All-you-can-eat",gf:false,vegan:false,menu:"Pancakes, farm sausage, fresh cream. Livestock barn open.",source:"aggregated",verified:false,goal:5500,raised:2000,link:"#",phone:"(515) 555-0155",email:"info@polkcounty4h.org",website:"polkcounty4h.org",protein:true},
 ];
 
 /* independent, locally-owned pancake houses (the no-fundraiser fallback) */
 const HOUSES = [
-  {id:1,name:"The Stacked Skillet",category:"Family diner",city:"Portland",state:"OR",lat:45.5233,lon:-122.66,price:2,rating:4.7,value:5,signature:"sourdough buttermilk stacks",address:"1142 SE Hawthorne Blvd, Portland, OR",hours:"Daily 7AM-2PM",note:"Bottomless coffee and a $9 short stack make this the best value in town.",phone:"(503) 555-0013",website:"thestackedskillet.example"},
-  {id:2,name:"Rose City Hotcakes",category:"Indie cafe",city:"Portland",state:"OR",lat:45.49,lon:-122.6767,price:2,rating:4.6,value:4,signature:"hazelnut pancakes",address:"780 NW 23rd Ave, Portland, OR",hours:"Daily 8AM-1PM",note:"Pacific Northwest hazelnuts and a quiet corner booth.",phone:"(503) 555-0026",website:"rosecityhotcakes.example"},
-  {id:3,name:"Rainy Day Hotcakes",category:"Cozy cafe",city:"Seattle",state:"WA",lat:47.6167,lon:-122.3433,price:2,rating:4.6,value:4,signature:"wild-berry pancakes",address:"1424 11th Ave, Seattle, WA",hours:"Daily 7:30AM-2PM",note:"Fireplace seating and local berries; great rainy-morning value.",phone:"(206) 555-0039",website:"rainydayhotcakes.example"},
-  {id:4,name:"Pike Griddle",category:"Counter diner",city:"Seattle",state:"WA",lat:47.5833,lon:-122.36,price:2,rating:4.5,value:4,signature:"Dungeness crab Benedict pancakes",address:"93 Pike St, Seattle, WA",hours:"Daily 6:30AM-2PM",note:"Market-fresh toppings steps from the fish throwers.",phone:"(206) 555-0042",website:"pikegriddle.example"},
-  {id:5,name:"Fog City Flapjacks",category:"Brunch spot",city:"San Francisco",state:"CA",lat:37.78,lon:-122.3967,price:3,rating:4.7,value:3,signature:"Meyer-lemon ricotta cakes",address:"2298 Fillmore St, San Francisco, CA",hours:"Wed-Sun 8AM-2PM",note:"Pricey but pillowy; expect a weekend line.",phone:"(415) 555-0055",website:"fogcityflapjacks.example"},
-  {id:6,name:"Lake Merritt Griddle",category:"Family diner",city:"Oakland",state:"CA",lat:37.7767,lon:-122.2633,price:1,rating:4.5,value:5,signature:"cornmeal pancakes",address:"380 Grand Ave, Oakland, CA",hours:"Daily 7AM-1PM",note:"Cash-friendly neighborhood spot with huge portions.",phone:"(510) 555-0068",website:"lakemerrittgriddle.example"},
-  {id:7,name:"Sunset Stack",category:"Indie cafe",city:"Los Angeles",state:"CA",lat:34.0633,lon:-118.25,price:2,rating:4.5,value:4,signature:"matcha pancakes",address:"6712 Sunset Blvd, Los Angeles, CA",hours:"Daily 8AM-3PM",note:"Hip little room; the matcha stack photographs as good as it eats.",phone:"(213) 555-0071",website:"sunsetstack.example"},
-  {id:8,name:"Echo Park Pancake Co.",category:"Brunch spot",city:"Los Angeles",state:"CA",lat:34.03,lon:-118.2667,price:2,rating:4.6,value:4,signature:"banana-walnut pancakes",address:"1518 Sunset Blvd, Los Angeles, CA",hours:"Daily 7AM-2PM",note:"Patio seating and strong cold brew.",phone:"(213) 555-0084",website:"echoparkpancakeco.example"},
-  {id:9,name:"Sunup Pancake Shack",category:"Beach diner",city:"San Diego",state:"CA",lat:32.7367,lon:-117.1333,price:2,rating:4.4,value:4,signature:"coconut-macadamia cakes",address:"3702 Mission Blvd, San Diego, CA",hours:"Daily 6AM-12PM",note:"Walk-up window, ocean view, fair $11 combo.",phone:"(619) 555-0097",website:"sunuppancakeshack.example"},
-  {id:10,name:"Gaslamp Griddle",category:"Classic diner",city:"San Diego",state:"CA",lat:32.7033,lon:-117.15,price:2,rating:4.5,value:4,signature:"churro pancakes",address:"440 J St, San Diego, CA",hours:"Daily 7AM-2PM",note:"Downtown standby with a cinnamon-sugar twist.",phone:"(619) 555-0100",website:"gaslampgriddle.example"},
-  {id:11,name:"Capitol Cakes",category:"Family diner",city:"Sacramento",state:"CA",lat:38.6,lon:-121.4967,price:1,rating:4.4,value:5,signature:"farm-egg pancakes",address:"1023 K St, Sacramento, CA",hours:"Daily 6:30AM-1:30PM",note:"Farm-to-fork city, farm-to-griddle prices.",phone:"(916) 555-0113",website:"capitolcakes.example"},
-  {id:12,name:"Neon Sunrise Diner",category:"24-hour diner",city:"Las Vegas",state:"NV",lat:36.1567,lon:-115.1633,price:1,rating:4.3,value:5,signature:"red-velvet pancakes",address:"1130 Las Vegas Blvd S, Las Vegas, NV",hours:"Open 24 hours",note:"Always open, always cheap; perfect post-show stack.",phone:"(702) 555-0126",website:"neonsunrisediner.example"},
-  {id:13,name:"Desert Sun Diner",category:"24-hour diner",city:"Phoenix",state:"AZ",lat:33.4733,lon:-112.04,price:1,rating:4.3,value:5,signature:"prickly-pear pancakes",address:"55 E Camelback Rd, Phoenix, AZ",hours:"Open 24 hours",note:"Late-night pancakes done right, any hour.",phone:"(602) 555-0139",website:"desertsundiner.example"},
-  {id:14,name:"Roosevelt Row Griddle",category:"Indie cafe",city:"Phoenix",state:"AZ",lat:33.44,lon:-112.0567,price:2,rating:4.6,value:4,signature:"blue-corn pancakes",address:"912 N 4th St, Phoenix, AZ",hours:"Daily 7AM-1PM",note:"Arts-district favorite with a green-chile side.",phone:"(602) 555-0142",website:"rooseveltrowgriddle.example"},
-  {id:15,name:"Saguaro Stack House",category:"Family diner",city:"Tucson",state:"AZ",lat:32.2467,lon:-110.9733,price:1,rating:4.5,value:5,signature:"mesquite-flour pancakes",address:"344 N 4th Ave, Tucson, AZ",hours:"Daily 6:30AM-1PM",note:"Desert mesquite flour gives a nutty, sweet stack.",phone:"(520) 555-0155",website:"saguarostackhouse.example"},
-  {id:16,name:"Mile High Flapjacks",category:"Mountain diner",city:"Denver",state:"CO",lat:39.7333,lon:-105.01,price:2,rating:4.6,value:4,signature:"blue-corn pancakes",address:"330 E Colfax Ave, Denver, CO",hours:"Daily 6:30AM-1PM",note:"Hearty portions that fuel a hike.",phone:"(303) 555-0168",website:"milehighflapjacks.example"},
-  {id:17,name:"RiNo Griddlehouse",category:"Brunch spot",city:"Denver",state:"CO",lat:39.77,lon:-104.9567,price:2,rating:4.7,value:4,signature:"brown-butter pancakes",address:"2601 Larimer St, Denver, CO",hours:"Daily 8AM-2PM",note:"Warehouse-district brunch with great drip coffee.",phone:"(303) 555-0171",website:"rinogriddlehouse.example"},
-  {id:18,name:"Flatiron Pancake Co.",category:"Family diner",city:"Boulder",state:"CO",lat:40.0067,lon:-105.2533,price:2,rating:4.6,value:4,signature:"oat-and-honey pancakes",address:"1738 Pearl St, Boulder, CO",hours:"Daily 7AM-1PM",note:"Pre-trailhead fuel right off the Pearl Street Mall.",phone:"(303) 555-0184",website:"flatironpancakeco.example"},
-  {id:19,name:"Wasatch Hotcakes",category:"Family diner",city:"Salt Lake City",state:"UT",lat:40.7933,lon:-111.89,price:1,rating:4.5,value:5,signature:"sourdough flapjacks",address:"159 S Main St, Salt Lake City, UT",hours:"Daily 6:30AM-1PM",note:"Old sourdough starter and snow-day-sized portions.",phone:"(801) 555-0197",website:"wasatchhotcakes.example"},
-  {id:20,name:"High Desert Griddle",category:"Southern diner",city:"Albuquerque",state:"NM",lat:35.08,lon:-106.6667,price:1,rating:4.4,value:5,signature:"green-chile pancakes",address:"1100 Central Ave SE, Albuquerque, NM",hours:"Daily 6:30AM-1:30PM",note:"Red or green? Both go on the pancakes here.",phone:"(505) 555-0200",website:"highdesertgriddle.example"},
-  {id:21,name:"Foothills Flapjacks",category:"Family diner",city:"Boise",state:"ID",lat:43.5867,lon:-116.2433,price:1,rating:4.5,value:5,signature:"huckleberry pancakes",address:"250 N 8th St, Boise, ID",hours:"Daily 7AM-1PM",note:"Idaho huckleberries and bottomless coffee.",phone:"(208) 555-0213",website:"foothillsflapjacks.example"},
-  {id:22,name:"Lone Star Griddle",category:"All-day breakfast",city:"Austin",state:"TX",lat:30.2733,lon:-97.72,price:1,rating:4.5,value:5,signature:"toasted-pecan pancakes",address:"604 W 6th St, Austin, TX",hours:"Daily 6AM-3PM",note:"A local institution since 1987; never a chain.",phone:"(512) 555-0226",website:"lonestargriddle.example"},
-  {id:23,name:"South Congress Cakes",category:"Brunch spot",city:"Austin",state:"TX",lat:30.24,lon:-97.7367,price:2,rating:4.6,value:4,signature:"buttermilk-and-honey cakes",address:"1601 S Congress Ave, Austin, TX",hours:"Daily 7AM-2PM",note:"SoCo people-watching with a killer short stack.",phone:"(512) 555-0239",website:"southcongresscakes.example"},
-  {id:24,name:"Deep Ellum Griddle",category:"Indie cafe",city:"Dallas",state:"TX",lat:32.7867,lon:-96.8133,price:2,rating:4.5,value:4,signature:"brown-sugar bacon pancakes",address:"2640 Main St, Dallas, TX",hours:"Daily 7AM-2PM",note:"Music-district brunch; the bacon pancakes sell out.",phone:"(214) 555-0242",website:"deepellumgriddle.example"},
-  {id:25,name:"Bayou City Hotcakes",category:"Southern diner",city:"Houston",state:"TX",lat:29.7333,lon:-95.4,price:1,rating:4.5,value:5,signature:"pecan-praline pancakes",address:"1919 Washington Ave, Houston, TX",hours:"Daily 6:30AM-1:30PM",note:"Gulf-coast portions at a friendly price.",phone:"(713) 555-0255",website:"bayoucityhotcakes.example"},
-  {id:26,name:"Alamo Griddle",category:"Family diner",city:"San Antonio",state:"TX",lat:29.43,lon:-98.4667,price:1,rating:4.4,value:5,signature:"dulce-de-leche pancakes",address:"518 S Alamo St, San Antonio, TX",hours:"Daily 6:30AM-1PM",note:"Riverwalk-adjacent and easy on the wallet.",phone:"(210) 555-0268",website:"alamogriddle.example"},
-  {id:27,name:"Plains Pancake House",category:"Counter diner",city:"Oklahoma City",state:"OK",lat:35.4467,lon:-97.5133,price:1,rating:4.4,value:5,signature:"buttermilk stack",address:"129 NW 9th St, Oklahoma City, OK",hours:"Daily 6AM-1PM",note:"Classic lunch-counter breakfast, $8 gets you the works.",phone:"(405) 555-0271",website:"plainspancakehouse.example"},
-  {id:28,name:"Crossroads Griddle",category:"Counter diner",city:"Kansas City",state:"MO",lat:39.1133,lon:-94.59,price:1,rating:4.5,value:5,signature:"classic buttermilk stack",address:"1814 Main St, Kansas City, MO",hours:"Daily 6AM-1PM",note:"Old-school counter; $8 stack, eggs, and coffee.",phone:"(816) 555-0284",website:"crossroadsgriddle.example"},
-  {id:29,name:"Westport Flapjacks",category:"Family diner",city:"Kansas City",state:"MO",lat:39.08,lon:-94.6067,price:1,rating:4.4,value:4,signature:"cinnamon-roll pancakes",address:"4126 Pennsylvania Ave, Kansas City, MO",hours:"Daily 7AM-1PM",note:"Gooey cinnamon-roll batter and free refills.",phone:"(816) 555-0297",website:"westportflapjacks.example"},
-  {id:30,name:"Gateway Griddle",category:"Classic diner",city:"St. Louis",state:"MO",lat:38.6467,lon:-90.1733,price:1,rating:4.5,value:5,signature:"gooey-butter-cake pancakes",address:"2200 Gravois Ave, St. Louis, MO",hours:"Daily 6:30AM-1PM",note:"A St. Louis gooey butter cake, flattened and flipped.",phone:"(314) 555-0300",website:"gatewaygriddle.example"},
-  {id:31,name:"North Loop Griddlehouse",category:"Nordic cafe",city:"Minneapolis",state:"MN",lat:44.9633,lon:-93.26,price:2,rating:4.7,value:4,signature:"cardamom pancakes",address:"212 N 1st St, Minneapolis, MN",hours:"Daily 7AM-1PM",note:"Thin Scandinavian cakes with lingonberry.",phone:"(612) 555-0313",website:"northloopgriddlehouse.example"},
-  {id:32,name:"Powderhorn Pancakes",category:"Family diner",city:"Minneapolis",state:"MN",lat:45.0,lon:-93.2767,price:1,rating:4.5,value:5,signature:"wild-rice pancakes",address:"3300 Bloomington Ave, Minneapolis, MN",hours:"Daily 7AM-1PM",note:"Minnesota wild rice in the batter; cozy and cheap.",phone:"(612) 555-0326",website:"powderhornpancakes.example"},
-  {id:33,name:"Isthmus Hotcakes",category:"Indie cafe",city:"Madison",state:"WI",lat:43.0567,lon:-89.4233,price:1,rating:4.6,value:5,signature:"beer-batter pancakes",address:"118 State St, Madison, WI",hours:"Daily 7AM-1:30PM",note:"State Street favorite; the beer-batter cakes are legendary.",phone:"(608) 555-0339",website:"isthmushotcakes.example"},
-  {id:34,name:"Brew City Griddle",category:"Family diner",city:"Milwaukee",state:"WI",lat:43.0633,lon:-87.88,price:1,rating:4.4,value:5,signature:"Belgian-style pancakes",address:"1100 E Brady St, Milwaukee, WI",hours:"Daily 7AM-1PM",note:"Brady Street staple with a fair price and big plates.",phone:"(414) 555-0342",website:"brewcitygriddle.example"},
-  {id:35,name:"Logan Square Flip",category:"Indie cafe",city:"Chicago",state:"IL",lat:41.87,lon:-87.6167,price:2,rating:4.5,value:4,signature:"brown-butter pancakes",address:"2657 N Milwaukee Ave, Chicago, IL",hours:"Daily 8AM-3PM",note:"Neighborhood-owned with a serious latte program.",phone:"(312) 555-0355",website:"logansquareflip.example"},
-  {id:36,name:"Pilsen Pancake Co.",category:"Family diner",city:"Chicago",state:"IL",lat:41.9067,lon:-87.6333,price:1,rating:4.6,value:5,signature:"tres-leches pancakes",address:"1163 W 18th St, Chicago, IL",hours:"Daily 7AM-2PM",note:"Pilsen color and a soaked tres-leches stack.",phone:"(312) 555-0368",website:"pilsenpancakeco.example"},
-  {id:37,name:"Circle City Griddle",category:"Counter diner",city:"Indianapolis",state:"IN",lat:39.7633,lon:-86.18,price:1,rating:4.4,value:5,signature:"sugar-cream-pie pancakes",address:"742 Massachusetts Ave, Indianapolis, IN",hours:"Daily 6:30AM-1PM",note:"Indiana sugar-cream pie reborn as a pancake.",phone:"(317) 555-0371",website:"circlecitygriddle.example"},
-  {id:38,name:"Motor City Hotcakes",category:"Classic diner",city:"Detroit",state:"MI",lat:42.36,lon:-83.0167,price:1,rating:4.5,value:5,signature:"Detroit-style square pancakes",address:"1565 Broadway St, Detroit, MI",hours:"Daily 6:30AM-1:30PM",note:"Crispy-edged square cakes, like the pizza.",phone:"(313) 555-0384",website:"motorcityhotcakes.example"},
-  {id:39,name:"Kerrytown Griddle",category:"Indie cafe",city:"Ann Arbor",state:"MI",lat:42.2767,lon:-83.7233,price:2,rating:4.6,value:4,signature:"sour-cherry pancakes",address:"407 N 5th Ave, Ann Arbor, MI",hours:"Daily 7:30AM-1:30PM",note:"Michigan sour cherries by the farmers market.",phone:"(734) 555-0397",website:"kerrytowngriddle.example"},
-  {id:40,name:"Short North Stack",category:"Brunch spot",city:"Columbus",state:"OH",lat:39.9933,lon:-82.99,price:2,rating:4.6,value:4,signature:"buckeye pancakes",address:"1100 N High St, Columbus, OH",hours:"Daily 8AM-2PM",note:"Chocolate-peanut-butter buckeye cakes; very Ohio.",phone:"(614) 555-0400",website:"shortnorthstack.example"},
-  {id:41,name:"Lake Erie Griddle",category:"Family diner",city:"Cleveland",state:"OH",lat:41.5,lon:-81.7067,price:1,rating:4.4,value:5,signature:"polish-style pancakes",address:"2516 Market Ave, Cleveland, OH",hours:"Daily 7AM-1PM",note:"Ohio City spot with thin Polish nalesniki.",phone:"(216) 555-0413",website:"lakeeriegriddle.example"},
-  {id:42,name:"Music City Hotcakes",category:"Southern diner",city:"Nashville",state:"TN",lat:36.1267,lon:-86.8133,price:1,rating:4.6,value:5,signature:"buttermilk cakes with hot honey",address:"1808 Division St, Nashville, TN",hours:"Daily 6:30AM-2PM",note:"Best dollar-for-dollar stack in the South.",phone:"(615) 555-0426",website:"musiccityhotcakes.example"},
-  {id:43,name:"East Nash Griddle",category:"Indie cafe",city:"Nashville",state:"TN",lat:36.1633,lon:-86.76,price:2,rating:4.5,value:4,signature:"sweet-potato pancakes",address:"1100 Woodland St, Nashville, TN",hours:"Daily 7AM-2PM",note:"Sweet-potato batter and great chicory coffee.",phone:"(615) 555-0439",website:"eastnashgriddle.example"},
-  {id:44,name:"Bluff City Pancakes",category:"Counter diner",city:"Memphis",state:"TN",lat:35.12,lon:-90.0467,price:1,rating:4.5,value:5,signature:"banana-pudding pancakes",address:"83 Union Ave, Memphis, TN",hours:"Daily 6:30AM-1PM",note:"Banana-pudding cakes downtown; cheap and generous.",phone:"(901) 555-0442",website:"bluffcitypancakes.example"},
-  {id:45,name:"Crescent City Cakes",category:"Creperie",city:"New Orleans",state:"LA",lat:29.9567,lon:-90.0833,price:2,rating:4.6,value:4,signature:"bananas-foster pancakes",address:"739 Conti St, New Orleans, LA",hours:"Daily 7AM-2PM",note:"Bananas Foster flamed tableside over your stack.",phone:"(504) 555-0455",website:"crescentcitycakes.example"},
-  {id:46,name:"Peachtree Pancake Parlor",category:"Classic diner",city:"Atlanta",state:"GA",lat:33.7233,lon:-84.42,price:2,rating:4.7,value:4,signature:"peach-cobbler pancakes",address:"1041 Peachtree St NE, Atlanta, GA",hours:"Daily 7AM-2PM",note:"Family-run three generations; cobbler cakes by 11.",phone:"(404) 555-0468",website:"peachtreepancakeparlor.example"},
-  {id:47,name:"Old Fourth Griddle",category:"Indie cafe",city:"Atlanta",state:"GA",lat:33.76,lon:-84.3667,price:2,rating:4.5,value:4,signature:"buttermilk-pecan cakes",address:"477 Edgewood Ave SE, Atlanta, GA",hours:"Daily 7AM-1:30PM",note:"BeltLine-adjacent with a sunny patio.",phone:"(404) 555-0471",website:"oldfourthgriddle.example"},
-  {id:48,name:"Forsyth Flapjacks",category:"Family diner",city:"Savannah",state:"GA",lat:32.0567,lon:-81.0833,price:1,rating:4.5,value:5,signature:"pecan-pie pancakes",address:"102 W Liberty St, Savannah, GA",hours:"Daily 7AM-1PM",note:"Spanish-moss views and a pecan-pie stack.",phone:"(912) 555-0484",website:"forsythflapjacks.example"},
-  {id:49,name:"Queen City Griddle",category:"Brunch spot",city:"Charlotte",state:"NC",lat:35.2433,lon:-80.85,price:2,rating:4.5,value:4,signature:"brown-sugar peach pancakes",address:"1531 Central Ave, Charlotte, NC",hours:"Daily 8AM-2PM",note:"Plaza Midwood brunch with local peaches.",phone:"(704) 555-0497",website:"queencitygriddle.example"},
-  {id:50,name:"Oak City Hotcakes",category:"Family diner",city:"Raleigh",state:"NC",lat:35.76,lon:-78.6667,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"14 E Martin St, Raleigh, NC",hours:"Daily 6:30AM-1PM",note:"Downtown counter with a true $7 short stack.",phone:"(919) 555-0500",website:"oakcityhotcakes.example"},
-  {id:51,name:"Blue Ridge Griddle",category:"Indie cafe",city:"Asheville",state:"NC",lat:35.6167,lon:-82.5233,price:2,rating:4.7,value:4,signature:"sorghum pancakes",address:"48 Biltmore Ave, Asheville, NC",hours:"Daily 7:30AM-2PM",note:"Local sorghum syrup and mountain-town charm.",phone:"(828) 555-0513",website:"blueridgegriddle.example"},
-  {id:52,name:"Lowcountry Cakes",category:"Southern diner",city:"Charleston",state:"SC",lat:32.7633,lon:-79.92,price:2,rating:4.6,value:4,signature:"shrimp-and-grits Benedict cakes",address:"155 Meeting St, Charleston, SC",hours:"Daily 7AM-2PM",note:"Lowcountry flavors on a fluffy stack.",phone:"(843) 555-0526",website:"lowcountrycakes.example"},
-  {id:53,name:"Calle Ocho Cakes",category:"Cuban brunch",city:"Miami",state:"FL",lat:25.78,lon:-80.1967,price:2,rating:4.6,value:4,signature:"guava-cheese pancakes",address:"1490 SW 8th St, Miami, FL",hours:"Daily 7AM-2PM",note:"Cortadito and guava cakes in Little Havana.",phone:"(305) 555-0539",website:"calleochocakes.example"},
-  {id:54,name:"Wynwood Griddle",category:"Indie cafe",city:"Miami",state:"FL",lat:25.7467,lon:-80.2133,price:2,rating:4.5,value:4,signature:"key-lime pancakes",address:"2750 NW 3rd Ave, Miami, FL",hours:"Daily 8AM-3PM",note:"Murals outside, key-lime stack inside.",phone:"(305) 555-0542",website:"wynwoodgriddle.example"},
-  {id:55,name:"Sunshine Stack",category:"Family diner",city:"Orlando",state:"FL",lat:28.5633,lon:-81.35,price:1,rating:4.4,value:5,signature:"orange-blossom pancakes",address:"25 Wall St Plaza, Orlando, FL",hours:"Daily 7AM-1PM",note:"Citrus-state cakes at a theme-park-beating price.",phone:"(407) 555-0555",website:"sunshinestack.example"},
-  {id:56,name:"Bay City Griddle",category:"Counter diner",city:"Tampa",state:"FL",lat:27.94,lon:-82.4467,price:1,rating:4.4,value:5,signature:"Cuban-bread French-toast pancakes",address:"1600 E 8th Ave, Tampa, FL",hours:"Daily 6:30AM-1PM",note:"Ybor City staple; cheap, fast, and friendly.",phone:"(813) 555-0568",website:"baycitygriddle.example"},
-  {id:57,name:"Capitol Hill Hotcakes",category:"Brunch spot",city:"Washington",state:"DC",lat:38.9267,lon:-77.0433,price:2,rating:4.5,value:4,signature:"buttermilk-blueberry cakes",address:"650 Pennsylvania Ave SE, Washington, DC",hours:"Daily 7AM-2PM",note:"Power-brunch spot with a fair weekday stack.",phone:"(202) 555-0571",website:"capitolhillhotcakes.example"},
-  {id:58,name:"Fan District Flapjacks",category:"Indie cafe",city:"Richmond",state:"VA",lat:37.5333,lon:-77.46,price:1,rating:4.6,value:5,signature:"sweet-cream pancakes",address:"1812 W Main St, Richmond, VA",hours:"Daily 7AM-1:30PM",note:"Fan-district favorite with bottomless coffee.",phone:"(804) 555-0584",website:"fandistrictflapjacks.example"},
-  {id:59,name:"Liberty Griddle",category:"Classic diner",city:"Philadelphia",state:"PA",lat:39.98,lon:-75.1367,price:1,rating:4.5,value:5,signature:"scrapple-and-egg pancakes",address:"1138 South St, Philadelphia, PA",hours:"Daily 6:30AM-1:30PM",note:"Philly through and through; add scrapple, obviously.",phone:"(215) 555-0597",website:"libertygriddle.example"},
-  {id:60,name:"Steel City Stack",category:"Family diner",city:"Pittsburgh",state:"PA",lat:40.4367,lon:-79.9733,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"1300 E Carson St, Pittsburgh, PA",hours:"Daily 6:30AM-1PM",note:"South Side counter with a true workingman's price.",phone:"(412) 555-0600",website:"steelcitystack.example"},
-  {id:61,name:"Greenwich Griddle",category:"Village diner",city:"New York",state:"NY",lat:40.7433,lon:-74.01,price:3,rating:4.8,value:3,signature:"souffle pancakes",address:"88 Greenwich Ave, New York, NY",hours:"Daily 8AM-3PM",note:"A splurge, but the jiggly souffle stack is a destination.",phone:"(212) 555-0613",website:"greenwichgriddle.example"},
-  {id:62,name:"Williamsburg Flip",category:"Indie cafe",city:"Brooklyn",state:"NY",lat:40.68,lon:-73.9567,price:2,rating:4.6,value:4,signature:"ricotta-lemon pancakes",address:"184 Bedford Ave, Brooklyn, NY",hours:"Daily 8AM-3PM",note:"Brooklyn brunch with a pillowy ricotta stack.",phone:"(718) 555-0626",website:"williamsburgflip.example"},
-  {id:63,name:"Park Slope Pancake Co.",category:"Family diner",city:"Brooklyn",state:"NY",lat:40.6467,lon:-73.9733,price:2,rating:4.5,value:5,signature:"whole-wheat banana cakes",address:"321 5th Ave, Brooklyn, NY",hours:"Daily 7:30AM-2PM",note:"Stroller-friendly and genuinely good value for NYC.",phone:"(718) 555-0639",website:"parkslopepancakeco.example"},
-  {id:64,name:"Queen City Cakes",category:"Counter diner",city:"Buffalo",state:"NY",lat:42.8933,lon:-78.86,price:1,rating:4.4,value:5,signature:"sponge-candy pancakes",address:"391 Washington St, Buffalo, NY",hours:"Daily 6:30AM-1PM",note:"Buffalo sponge candy folded into the batter.",phone:"(716) 555-0642",website:"queencitycakes.example"},
-  {id:65,name:"Beacon Hill Batter Co.",category:"Brunch spot",city:"Boston",state:"MA",lat:42.33,lon:-71.0567,price:3,rating:4.8,value:3,signature:"ricotta-lemon pancakes",address:"45 Charles St, Boston, MA",hours:"Wed-Sun 8AM-2PM",note:"Pricier, but the lightest pancakes in the city.",phone:"(617) 555-0655",website:"beaconhillbatterco.example"},
-  {id:66,name:"Southie Griddle",category:"Family diner",city:"Boston",state:"MA",lat:42.3667,lon:-71.0733,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"410 W Broadway, Boston, MA",hours:"Daily 6:30AM-1PM",note:"South Boston counter; cheap, hot, and fast.",phone:"(617) 555-0668",website:"southiegriddle.example"},
-  {id:67,name:"Federal Hill Flapjacks",category:"Indie cafe",city:"Providence",state:"RI",lat:41.7933,lon:-71.44,price:2,rating:4.6,value:4,signature:"ricotta pancakes",address:"204 Atwells Ave, Providence, RI",hours:"Daily 7:30AM-1:30PM",note:"Little Italy charm and a fluffy ricotta stack.",phone:"(401) 555-0671",website:"federalhillflapjacks.example"},
-  {id:68,name:"Casco Bay Griddle",category:"Family diner",city:"Portland",state:"ME",lat:43.67,lon:-70.2367,price:2,rating:4.7,value:5,signature:"wild-blueberry pancakes",address:"58 Fore St, Portland, ME",hours:"Daily 7AM-1PM",note:"Maine wild blueberries; arguably the best value up north.",phone:"(207) 555-0684",website:"cascobaygriddle.example"},
-  {id:69,name:"Green Mountain Hotcakes",category:"Farmhouse kitchen",city:"Burlington",state:"VT",lat:44.4567,lon:-73.2033,price:2,rating:4.7,value:5,signature:"real-maple buttermilk stacks",address:"115 Church St, Burlington, VT",hours:"Daily 7AM-1:30PM",note:"Grade-A Vermont maple poured without limits.",phone:"(802) 555-0697",website:"greenmountainhotcakes.example"},
-  {id:70,name:"Cornfield Cakes",category:"Farm diner",city:"Des Moines",state:"IA",lat:41.6033,lon:-93.63,price:1,rating:4.4,value:5,signature:"sweetcorn pancakes",address:"420 E Locust St, Des Moines, IA",hours:"Daily 6:30AM-1PM",note:"Iowa sweetcorn folded in; a true farm breakfast.",phone:"(515) 555-0700",website:"cornfieldcakes.example"},
-  {id:71,name:"Heartland Griddle",category:"Counter diner",city:"Omaha",state:"NE",lat:41.24,lon:-95.9567,price:1,rating:4.4,value:5,signature:"buttermilk stack",address:"1110 Howard St, Omaha, NE",hours:"Daily 6:30AM-1PM",note:"Old Market counter with a fair, filling stack.",phone:"(402) 555-0713",website:"heartlandgriddle.example"},
+  {id:1,name:"The Stacked Skillet",category:"Family diner",city:"Portland",state:"OR",lat:45.5233,lon:-122.66,price:2,rating:4.7,value:5,signature:"sourdough buttermilk stacks",address:"1142 SE Hawthorne Blvd, Portland, OR",hours:"Daily 7AM-2PM",note:"Bottomless coffee and a $9 short stack make this the best value in town.",phone:"(503) 555-0013",website:"thestackedskillet.example",gf:false,vegan:false,protein:true},
+  {id:2,name:"Rose City Hotcakes",category:"Indie cafe",city:"Portland",state:"OR",lat:45.49,lon:-122.6767,price:2,rating:4.6,value:4,signature:"hazelnut pancakes",address:"780 NW 23rd Ave, Portland, OR",hours:"Daily 8AM-1PM",note:"Pacific Northwest hazelnuts and a quiet corner booth.",phone:"(503) 555-0026",website:"rosecityhotcakes.example",gf:true,vegan:false,protein:true},
+  {id:3,name:"Rainy Day Hotcakes",category:"Cozy cafe",city:"Seattle",state:"WA",lat:47.6167,lon:-122.3433,price:2,rating:4.6,value:4,signature:"wild-berry pancakes",address:"1424 11th Ave, Seattle, WA",hours:"Daily 7:30AM-2PM",note:"Fireplace seating and local berries; great rainy-morning value.",phone:"(206) 555-0039",website:"rainydayhotcakes.example",gf:false,vegan:true,protein:true},
+  {id:4,name:"Pike Griddle",category:"Counter diner",city:"Seattle",state:"WA",lat:47.5833,lon:-122.36,price:2,rating:4.5,value:4,signature:"Dungeness crab Benedict pancakes",address:"93 Pike St, Seattle, WA",hours:"Daily 6:30AM-2PM",note:"Market-fresh toppings steps from the fish throwers.",phone:"(206) 555-0042",website:"pikegriddle.example",gf:true,vegan:false,protein:true},
+  {id:5,name:"Fog City Flapjacks",category:"Brunch spot",city:"San Francisco",state:"CA",lat:37.78,lon:-122.3967,price:3,rating:4.7,value:3,signature:"Meyer-lemon ricotta cakes",address:"2298 Fillmore St, San Francisco, CA",hours:"Wed-Sun 8AM-2PM",note:"Pricey but pillowy; expect a weekend line.",phone:"(415) 555-0055",website:"fogcityflapjacks.example",gf:false,vegan:false,protein:true},
+  {id:6,name:"Lake Merritt Griddle",category:"Family diner",city:"Oakland",state:"CA",lat:37.7767,lon:-122.2633,price:1,rating:4.5,value:5,signature:"cornmeal pancakes",address:"380 Grand Ave, Oakland, CA",hours:"Daily 7AM-1PM",note:"Cash-friendly neighborhood spot with huge portions.",phone:"(510) 555-0068",website:"lakemerrittgriddle.example",gf:true,vegan:true,protein:true},
+  {id:7,name:"Sunset Stack",category:"Indie cafe",city:"Los Angeles",state:"CA",lat:34.0633,lon:-118.25,price:2,rating:4.5,value:4,signature:"matcha pancakes",address:"6712 Sunset Blvd, Los Angeles, CA",hours:"Daily 8AM-3PM",note:"Hip little room; the matcha stack photographs as good as it eats.",phone:"(213) 555-0071",website:"sunsetstack.example",gf:false,vegan:false,protein:false},
+  {id:8,name:"Echo Park Pancake Co.",category:"Brunch spot",city:"Los Angeles",state:"CA",lat:34.03,lon:-118.2667,price:2,rating:4.6,value:4,signature:"banana-walnut pancakes",address:"1518 Sunset Blvd, Los Angeles, CA",hours:"Daily 7AM-2PM",note:"Patio seating and strong cold brew.",phone:"(213) 555-0084",website:"echoparkpancakeco.example",gf:true,vegan:false,protein:true},
+  {id:9,name:"Sunup Pancake Shack",category:"Beach diner",city:"San Diego",state:"CA",lat:32.7367,lon:-117.1333,price:2,rating:4.4,value:4,signature:"coconut-macadamia cakes",address:"3702 Mission Blvd, San Diego, CA",hours:"Daily 6AM-12PM",note:"Walk-up window, ocean view, fair $11 combo.",phone:"(619) 555-0097",website:"sunuppancakeshack.example",gf:false,vegan:true,protein:true},
+  {id:10,name:"Gaslamp Griddle",category:"Classic diner",city:"San Diego",state:"CA",lat:32.7033,lon:-117.15,price:2,rating:4.5,value:4,signature:"churro pancakes",address:"440 J St, San Diego, CA",hours:"Daily 7AM-2PM",note:"Downtown standby with a cinnamon-sugar twist.",phone:"(619) 555-0100",website:"gaslampgriddle.example",gf:true,vegan:false,protein:true},
+  {id:11,name:"Capitol Cakes",category:"Family diner",city:"Sacramento",state:"CA",lat:38.6,lon:-121.4967,price:1,rating:4.4,value:5,signature:"farm-egg pancakes",address:"1023 K St, Sacramento, CA",hours:"Daily 6:30AM-1:30PM",note:"Farm-to-fork city, farm-to-griddle prices.",phone:"(916) 555-0113",website:"capitolcakes.example",gf:false,vegan:false,protein:true},
+  {id:12,name:"Neon Sunrise Diner",category:"24-hour diner",city:"Las Vegas",state:"NV",lat:36.1567,lon:-115.1633,price:1,rating:4.3,value:5,signature:"red-velvet pancakes",address:"1130 Las Vegas Blvd S, Las Vegas, NV",hours:"Open 24 hours",note:"Always open, always cheap; perfect post-show stack.",phone:"(702) 555-0126",website:"neonsunrisediner.example",gf:true,vegan:true,protein:true},
+  {id:13,name:"Desert Sun Diner",category:"24-hour diner",city:"Phoenix",state:"AZ",lat:33.4733,lon:-112.04,price:1,rating:4.3,value:5,signature:"prickly-pear pancakes",address:"55 E Camelback Rd, Phoenix, AZ",hours:"Open 24 hours",note:"Late-night pancakes done right, any hour.",phone:"(602) 555-0139",website:"desertsundiner.example",gf:false,vegan:false,protein:true},
+  {id:14,name:"Roosevelt Row Griddle",category:"Indie cafe",city:"Phoenix",state:"AZ",lat:33.44,lon:-112.0567,price:2,rating:4.6,value:4,signature:"blue-corn pancakes",address:"912 N 4th St, Phoenix, AZ",hours:"Daily 7AM-1PM",note:"Arts-district favorite with a green-chile side.",phone:"(602) 555-0142",website:"rooseveltrowgriddle.example",gf:true,vegan:false,protein:false},
+  {id:15,name:"Saguaro Stack House",category:"Family diner",city:"Tucson",state:"AZ",lat:32.2467,lon:-110.9733,price:1,rating:4.5,value:5,signature:"mesquite-flour pancakes",address:"344 N 4th Ave, Tucson, AZ",hours:"Daily 6:30AM-1PM",note:"Desert mesquite flour gives a nutty, sweet stack.",phone:"(520) 555-0155",website:"saguarostackhouse.example",gf:false,vegan:true,protein:true},
+  {id:16,name:"Mile High Flapjacks",category:"Mountain diner",city:"Denver",state:"CO",lat:39.7333,lon:-105.01,price:2,rating:4.6,value:4,signature:"blue-corn pancakes",address:"330 E Colfax Ave, Denver, CO",hours:"Daily 6:30AM-1PM",note:"Hearty portions that fuel a hike.",phone:"(303) 555-0168",website:"milehighflapjacks.example",gf:true,vegan:false,protein:true},
+  {id:17,name:"RiNo Griddlehouse",category:"Brunch spot",city:"Denver",state:"CO",lat:39.77,lon:-104.9567,price:2,rating:4.7,value:4,signature:"brown-butter pancakes",address:"2601 Larimer St, Denver, CO",hours:"Daily 8AM-2PM",note:"Warehouse-district brunch with great drip coffee.",phone:"(303) 555-0171",website:"rinogriddlehouse.example",gf:false,vegan:false,protein:true},
+  {id:18,name:"Flatiron Pancake Co.",category:"Family diner",city:"Boulder",state:"CO",lat:40.0067,lon:-105.2533,price:2,rating:4.6,value:4,signature:"oat-and-honey pancakes",address:"1738 Pearl St, Boulder, CO",hours:"Daily 7AM-1PM",note:"Pre-trailhead fuel right off the Pearl Street Mall.",phone:"(303) 555-0184",website:"flatironpancakeco.example",gf:true,vegan:true,protein:true},
+  {id:19,name:"Wasatch Hotcakes",category:"Family diner",city:"Salt Lake City",state:"UT",lat:40.7933,lon:-111.89,price:1,rating:4.5,value:5,signature:"sourdough flapjacks",address:"159 S Main St, Salt Lake City, UT",hours:"Daily 6:30AM-1PM",note:"Old sourdough starter and snow-day-sized portions.",phone:"(801) 555-0197",website:"wasatchhotcakes.example",gf:false,vegan:false,protein:true},
+  {id:20,name:"High Desert Griddle",category:"Southern diner",city:"Albuquerque",state:"NM",lat:35.08,lon:-106.6667,price:1,rating:4.4,value:5,signature:"green-chile pancakes",address:"1100 Central Ave SE, Albuquerque, NM",hours:"Daily 6:30AM-1:30PM",note:"Red or green? Both go on the pancakes here.",phone:"(505) 555-0200",website:"highdesertgriddle.example",gf:true,vegan:false,protein:true},
+  {id:21,name:"Foothills Flapjacks",category:"Family diner",city:"Boise",state:"ID",lat:43.5867,lon:-116.2433,price:1,rating:4.5,value:5,signature:"huckleberry pancakes",address:"250 N 8th St, Boise, ID",hours:"Daily 7AM-1PM",note:"Idaho huckleberries and bottomless coffee.",phone:"(208) 555-0213",website:"foothillsflapjacks.example",gf:false,vegan:true,protein:false},
+  {id:22,name:"Lone Star Griddle",category:"All-day breakfast",city:"Austin",state:"TX",lat:30.2733,lon:-97.72,price:1,rating:4.5,value:5,signature:"toasted-pecan pancakes",address:"604 W 6th St, Austin, TX",hours:"Daily 6AM-3PM",note:"A local institution since 1987; never a chain.",phone:"(512) 555-0226",website:"lonestargriddle.example",gf:true,vegan:false,protein:true},
+  {id:23,name:"South Congress Cakes",category:"Brunch spot",city:"Austin",state:"TX",lat:30.24,lon:-97.7367,price:2,rating:4.6,value:4,signature:"buttermilk-and-honey cakes",address:"1601 S Congress Ave, Austin, TX",hours:"Daily 7AM-2PM",note:"SoCo people-watching with a killer short stack.",phone:"(512) 555-0239",website:"southcongresscakes.example",gf:false,vegan:false,protein:true},
+  {id:24,name:"Deep Ellum Griddle",category:"Indie cafe",city:"Dallas",state:"TX",lat:32.7867,lon:-96.8133,price:2,rating:4.5,value:4,signature:"brown-sugar bacon pancakes",address:"2640 Main St, Dallas, TX",hours:"Daily 7AM-2PM",note:"Music-district brunch; the bacon pancakes sell out.",phone:"(214) 555-0242",website:"deepellumgriddle.example",gf:true,vegan:true,protein:true},
+  {id:25,name:"Bayou City Hotcakes",category:"Southern diner",city:"Houston",state:"TX",lat:29.7333,lon:-95.4,price:1,rating:4.5,value:5,signature:"pecan-praline pancakes",address:"1919 Washington Ave, Houston, TX",hours:"Daily 6:30AM-1:30PM",note:"Gulf-coast portions at a friendly price.",phone:"(713) 555-0255",website:"bayoucityhotcakes.example",gf:false,vegan:false,protein:true},
+  {id:26,name:"Alamo Griddle",category:"Family diner",city:"San Antonio",state:"TX",lat:29.43,lon:-98.4667,price:1,rating:4.4,value:5,signature:"dulce-de-leche pancakes",address:"518 S Alamo St, San Antonio, TX",hours:"Daily 6:30AM-1PM",note:"Riverwalk-adjacent and easy on the wallet.",phone:"(210) 555-0268",website:"alamogriddle.example",gf:true,vegan:false,protein:true},
+  {id:27,name:"Plains Pancake House",category:"Counter diner",city:"Oklahoma City",state:"OK",lat:35.4467,lon:-97.5133,price:1,rating:4.4,value:5,signature:"buttermilk stack",address:"129 NW 9th St, Oklahoma City, OK",hours:"Daily 6AM-1PM",note:"Classic lunch-counter breakfast, $8 gets you the works.",phone:"(405) 555-0271",website:"plainspancakehouse.example",gf:false,vegan:true,protein:true},
+  {id:28,name:"Crossroads Griddle",category:"Counter diner",city:"Kansas City",state:"MO",lat:39.1133,lon:-94.59,price:1,rating:4.5,value:5,signature:"classic buttermilk stack",address:"1814 Main St, Kansas City, MO",hours:"Daily 6AM-1PM",note:"Old-school counter; $8 stack, eggs, and coffee.",phone:"(816) 555-0284",website:"crossroadsgriddle.example",gf:true,vegan:false,protein:false},
+  {id:29,name:"Westport Flapjacks",category:"Family diner",city:"Kansas City",state:"MO",lat:39.08,lon:-94.6067,price:1,rating:4.4,value:4,signature:"cinnamon-roll pancakes",address:"4126 Pennsylvania Ave, Kansas City, MO",hours:"Daily 7AM-1PM",note:"Gooey cinnamon-roll batter and free refills.",phone:"(816) 555-0297",website:"westportflapjacks.example",gf:false,vegan:false,protein:true},
+  {id:30,name:"Gateway Griddle",category:"Classic diner",city:"St. Louis",state:"MO",lat:38.6467,lon:-90.1733,price:1,rating:4.5,value:5,signature:"gooey-butter-cake pancakes",address:"2200 Gravois Ave, St. Louis, MO",hours:"Daily 6:30AM-1PM",note:"A St. Louis gooey butter cake, flattened and flipped.",phone:"(314) 555-0300",website:"gatewaygriddle.example",gf:true,vegan:true,protein:true},
+  {id:31,name:"North Loop Griddlehouse",category:"Nordic cafe",city:"Minneapolis",state:"MN",lat:44.9633,lon:-93.26,price:2,rating:4.7,value:4,signature:"cardamom pancakes",address:"212 N 1st St, Minneapolis, MN",hours:"Daily 7AM-1PM",note:"Thin Scandinavian cakes with lingonberry.",phone:"(612) 555-0313",website:"northloopgriddlehouse.example",gf:false,vegan:false,protein:true},
+  {id:32,name:"Powderhorn Pancakes",category:"Family diner",city:"Minneapolis",state:"MN",lat:45.0,lon:-93.2767,price:1,rating:4.5,value:5,signature:"wild-rice pancakes",address:"3300 Bloomington Ave, Minneapolis, MN",hours:"Daily 7AM-1PM",note:"Minnesota wild rice in the batter; cozy and cheap.",phone:"(612) 555-0326",website:"powderhornpancakes.example",gf:true,vegan:false,protein:true},
+  {id:33,name:"Isthmus Hotcakes",category:"Indie cafe",city:"Madison",state:"WI",lat:43.0567,lon:-89.4233,price:1,rating:4.6,value:5,signature:"beer-batter pancakes",address:"118 State St, Madison, WI",hours:"Daily 7AM-1:30PM",note:"State Street favorite; the beer-batter cakes are legendary.",phone:"(608) 555-0339",website:"isthmushotcakes.example",gf:false,vegan:true,protein:true},
+  {id:34,name:"Brew City Griddle",category:"Family diner",city:"Milwaukee",state:"WI",lat:43.0633,lon:-87.88,price:1,rating:4.4,value:5,signature:"Belgian-style pancakes",address:"1100 E Brady St, Milwaukee, WI",hours:"Daily 7AM-1PM",note:"Brady Street staple with a fair price and big plates.",phone:"(414) 555-0342",website:"brewcitygriddle.example",gf:true,vegan:false,protein:true},
+  {id:35,name:"Logan Square Flip",category:"Indie cafe",city:"Chicago",state:"IL",lat:41.87,lon:-87.6167,price:2,rating:4.5,value:4,signature:"brown-butter pancakes",address:"2657 N Milwaukee Ave, Chicago, IL",hours:"Daily 8AM-3PM",note:"Neighborhood-owned with a serious latte program.",phone:"(312) 555-0355",website:"logansquareflip.example",gf:false,vegan:false,protein:false},
+  {id:36,name:"Pilsen Pancake Co.",category:"Family diner",city:"Chicago",state:"IL",lat:41.9067,lon:-87.6333,price:1,rating:4.6,value:5,signature:"tres-leches pancakes",address:"1163 W 18th St, Chicago, IL",hours:"Daily 7AM-2PM",note:"Pilsen color and a soaked tres-leches stack.",phone:"(312) 555-0368",website:"pilsenpancakeco.example",gf:true,vegan:true,protein:true},
+  {id:37,name:"Circle City Griddle",category:"Counter diner",city:"Indianapolis",state:"IN",lat:39.7633,lon:-86.18,price:1,rating:4.4,value:5,signature:"sugar-cream-pie pancakes",address:"742 Massachusetts Ave, Indianapolis, IN",hours:"Daily 6:30AM-1PM",note:"Indiana sugar-cream pie reborn as a pancake.",phone:"(317) 555-0371",website:"circlecitygriddle.example",gf:false,vegan:false,protein:true},
+  {id:38,name:"Motor City Hotcakes",category:"Classic diner",city:"Detroit",state:"MI",lat:42.36,lon:-83.0167,price:1,rating:4.5,value:5,signature:"Detroit-style square pancakes",address:"1565 Broadway St, Detroit, MI",hours:"Daily 6:30AM-1:30PM",note:"Crispy-edged square cakes, like the pizza.",phone:"(313) 555-0384",website:"motorcityhotcakes.example",gf:true,vegan:false,protein:true},
+  {id:39,name:"Kerrytown Griddle",category:"Indie cafe",city:"Ann Arbor",state:"MI",lat:42.2767,lon:-83.7233,price:2,rating:4.6,value:4,signature:"sour-cherry pancakes",address:"407 N 5th Ave, Ann Arbor, MI",hours:"Daily 7:30AM-1:30PM",note:"Michigan sour cherries by the farmers market.",phone:"(734) 555-0397",website:"kerrytowngriddle.example",gf:false,vegan:true,protein:true},
+  {id:40,name:"Short North Stack",category:"Brunch spot",city:"Columbus",state:"OH",lat:39.9933,lon:-82.99,price:2,rating:4.6,value:4,signature:"buckeye pancakes",address:"1100 N High St, Columbus, OH",hours:"Daily 8AM-2PM",note:"Chocolate-peanut-butter buckeye cakes; very Ohio.",phone:"(614) 555-0400",website:"shortnorthstack.example",gf:true,vegan:false,protein:true},
+  {id:41,name:"Lake Erie Griddle",category:"Family diner",city:"Cleveland",state:"OH",lat:41.5,lon:-81.7067,price:1,rating:4.4,value:5,signature:"polish-style pancakes",address:"2516 Market Ave, Cleveland, OH",hours:"Daily 7AM-1PM",note:"Ohio City spot with thin Polish nalesniki.",phone:"(216) 555-0413",website:"lakeeriegriddle.example",gf:false,vegan:false,protein:true},
+  {id:42,name:"Music City Hotcakes",category:"Southern diner",city:"Nashville",state:"TN",lat:36.1267,lon:-86.8133,price:1,rating:4.6,value:5,signature:"buttermilk cakes with hot honey",address:"1808 Division St, Nashville, TN",hours:"Daily 6:30AM-2PM",note:"Best dollar-for-dollar stack in the South.",phone:"(615) 555-0426",website:"musiccityhotcakes.example",gf:true,vegan:true,protein:false},
+  {id:43,name:"East Nash Griddle",category:"Indie cafe",city:"Nashville",state:"TN",lat:36.1633,lon:-86.76,price:2,rating:4.5,value:4,signature:"sweet-potato pancakes",address:"1100 Woodland St, Nashville, TN",hours:"Daily 7AM-2PM",note:"Sweet-potato batter and great chicory coffee.",phone:"(615) 555-0439",website:"eastnashgriddle.example",gf:false,vegan:false,protein:true},
+  {id:44,name:"Bluff City Pancakes",category:"Counter diner",city:"Memphis",state:"TN",lat:35.12,lon:-90.0467,price:1,rating:4.5,value:5,signature:"banana-pudding pancakes",address:"83 Union Ave, Memphis, TN",hours:"Daily 6:30AM-1PM",note:"Banana-pudding cakes downtown; cheap and generous.",phone:"(901) 555-0442",website:"bluffcitypancakes.example",gf:true,vegan:false,protein:true},
+  {id:45,name:"Crescent City Cakes",category:"Creperie",city:"New Orleans",state:"LA",lat:29.9567,lon:-90.0833,price:2,rating:4.6,value:4,signature:"bananas-foster pancakes",address:"739 Conti St, New Orleans, LA",hours:"Daily 7AM-2PM",note:"Bananas Foster flamed tableside over your stack.",phone:"(504) 555-0455",website:"crescentcitycakes.example",gf:false,vegan:true,protein:true},
+  {id:46,name:"Peachtree Pancake Parlor",category:"Classic diner",city:"Atlanta",state:"GA",lat:33.7233,lon:-84.42,price:2,rating:4.7,value:4,signature:"peach-cobbler pancakes",address:"1041 Peachtree St NE, Atlanta, GA",hours:"Daily 7AM-2PM",note:"Family-run three generations; cobbler cakes by 11.",phone:"(404) 555-0468",website:"peachtreepancakeparlor.example",gf:true,vegan:false,protein:true},
+  {id:47,name:"Old Fourth Griddle",category:"Indie cafe",city:"Atlanta",state:"GA",lat:33.76,lon:-84.3667,price:2,rating:4.5,value:4,signature:"buttermilk-pecan cakes",address:"477 Edgewood Ave SE, Atlanta, GA",hours:"Daily 7AM-1:30PM",note:"BeltLine-adjacent with a sunny patio.",phone:"(404) 555-0471",website:"oldfourthgriddle.example",gf:false,vegan:false,protein:true},
+  {id:48,name:"Forsyth Flapjacks",category:"Family diner",city:"Savannah",state:"GA",lat:32.0567,lon:-81.0833,price:1,rating:4.5,value:5,signature:"pecan-pie pancakes",address:"102 W Liberty St, Savannah, GA",hours:"Daily 7AM-1PM",note:"Spanish-moss views and a pecan-pie stack.",phone:"(912) 555-0484",website:"forsythflapjacks.example",gf:true,vegan:true,protein:true},
+  {id:49,name:"Queen City Griddle",category:"Brunch spot",city:"Charlotte",state:"NC",lat:35.2433,lon:-80.85,price:2,rating:4.5,value:4,signature:"brown-sugar peach pancakes",address:"1531 Central Ave, Charlotte, NC",hours:"Daily 8AM-2PM",note:"Plaza Midwood brunch with local peaches.",phone:"(704) 555-0497",website:"queencitygriddle.example",gf:false,vegan:false,protein:false},
+  {id:50,name:"Oak City Hotcakes",category:"Family diner",city:"Raleigh",state:"NC",lat:35.76,lon:-78.6667,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"14 E Martin St, Raleigh, NC",hours:"Daily 6:30AM-1PM",note:"Downtown counter with a true $7 short stack.",phone:"(919) 555-0500",website:"oakcityhotcakes.example",gf:true,vegan:false,protein:true},
+  {id:51,name:"Blue Ridge Griddle",category:"Indie cafe",city:"Asheville",state:"NC",lat:35.6167,lon:-82.5233,price:2,rating:4.7,value:4,signature:"sorghum pancakes",address:"48 Biltmore Ave, Asheville, NC",hours:"Daily 7:30AM-2PM",note:"Local sorghum syrup and mountain-town charm.",phone:"(828) 555-0513",website:"blueridgegriddle.example",gf:false,vegan:true,protein:true},
+  {id:52,name:"Lowcountry Cakes",category:"Southern diner",city:"Charleston",state:"SC",lat:32.7633,lon:-79.92,price:2,rating:4.6,value:4,signature:"shrimp-and-grits Benedict cakes",address:"155 Meeting St, Charleston, SC",hours:"Daily 7AM-2PM",note:"Lowcountry flavors on a fluffy stack.",phone:"(843) 555-0526",website:"lowcountrycakes.example",gf:true,vegan:false,protein:true},
+  {id:53,name:"Calle Ocho Cakes",category:"Cuban brunch",city:"Miami",state:"FL",lat:25.78,lon:-80.1967,price:2,rating:4.6,value:4,signature:"guava-cheese pancakes",address:"1490 SW 8th St, Miami, FL",hours:"Daily 7AM-2PM",note:"Cortadito and guava cakes in Little Havana.",phone:"(305) 555-0539",website:"calleochocakes.example",gf:false,vegan:false,protein:true},
+  {id:54,name:"Wynwood Griddle",category:"Indie cafe",city:"Miami",state:"FL",lat:25.7467,lon:-80.2133,price:2,rating:4.5,value:4,signature:"key-lime pancakes",address:"2750 NW 3rd Ave, Miami, FL",hours:"Daily 8AM-3PM",note:"Murals outside, key-lime stack inside.",phone:"(305) 555-0542",website:"wynwoodgriddle.example",gf:true,vegan:true,protein:true},
+  {id:55,name:"Sunshine Stack",category:"Family diner",city:"Orlando",state:"FL",lat:28.5633,lon:-81.35,price:1,rating:4.4,value:5,signature:"orange-blossom pancakes",address:"25 Wall St Plaza, Orlando, FL",hours:"Daily 7AM-1PM",note:"Citrus-state cakes at a theme-park-beating price.",phone:"(407) 555-0555",website:"sunshinestack.example",gf:false,vegan:false,protein:true},
+  {id:56,name:"Bay City Griddle",category:"Counter diner",city:"Tampa",state:"FL",lat:27.94,lon:-82.4467,price:1,rating:4.4,value:5,signature:"Cuban-bread French-toast pancakes",address:"1600 E 8th Ave, Tampa, FL",hours:"Daily 6:30AM-1PM",note:"Ybor City staple; cheap, fast, and friendly.",phone:"(813) 555-0568",website:"baycitygriddle.example",gf:true,vegan:false,protein:false},
+  {id:57,name:"Capitol Hill Hotcakes",category:"Brunch spot",city:"Washington",state:"DC",lat:38.9267,lon:-77.0433,price:2,rating:4.5,value:4,signature:"buttermilk-blueberry cakes",address:"650 Pennsylvania Ave SE, Washington, DC",hours:"Daily 7AM-2PM",note:"Power-brunch spot with a fair weekday stack.",phone:"(202) 555-0571",website:"capitolhillhotcakes.example",gf:false,vegan:true,protein:true},
+  {id:58,name:"Fan District Flapjacks",category:"Indie cafe",city:"Richmond",state:"VA",lat:37.5333,lon:-77.46,price:1,rating:4.6,value:5,signature:"sweet-cream pancakes",address:"1812 W Main St, Richmond, VA",hours:"Daily 7AM-1:30PM",note:"Fan-district favorite with bottomless coffee.",phone:"(804) 555-0584",website:"fandistrictflapjacks.example",gf:true,vegan:false,protein:true},
+  {id:59,name:"Liberty Griddle",category:"Classic diner",city:"Philadelphia",state:"PA",lat:39.98,lon:-75.1367,price:1,rating:4.5,value:5,signature:"scrapple-and-egg pancakes",address:"1138 South St, Philadelphia, PA",hours:"Daily 6:30AM-1:30PM",note:"Philly through and through; add scrapple, obviously.",phone:"(215) 555-0597",website:"libertygriddle.example",gf:false,vegan:false,protein:true},
+  {id:60,name:"Steel City Stack",category:"Family diner",city:"Pittsburgh",state:"PA",lat:40.4367,lon:-79.9733,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"1300 E Carson St, Pittsburgh, PA",hours:"Daily 6:30AM-1PM",note:"South Side counter with a true workingman's price.",phone:"(412) 555-0600",website:"steelcitystack.example",gf:true,vegan:true,protein:true},
+  {id:61,name:"Greenwich Griddle",category:"Village diner",city:"New York",state:"NY",lat:40.7433,lon:-74.01,price:3,rating:4.8,value:3,signature:"souffle pancakes",address:"88 Greenwich Ave, New York, NY",hours:"Daily 8AM-3PM",note:"A splurge, but the jiggly souffle stack is a destination.",phone:"(212) 555-0613",website:"greenwichgriddle.example",gf:false,vegan:false,protein:true},
+  {id:62,name:"Williamsburg Flip",category:"Indie cafe",city:"Brooklyn",state:"NY",lat:40.68,lon:-73.9567,price:2,rating:4.6,value:4,signature:"ricotta-lemon pancakes",address:"184 Bedford Ave, Brooklyn, NY",hours:"Daily 8AM-3PM",note:"Brooklyn brunch with a pillowy ricotta stack.",phone:"(718) 555-0626",website:"williamsburgflip.example",gf:true,vegan:false,protein:true},
+  {id:63,name:"Park Slope Pancake Co.",category:"Family diner",city:"Brooklyn",state:"NY",lat:40.6467,lon:-73.9733,price:2,rating:4.5,value:5,signature:"whole-wheat banana cakes",address:"321 5th Ave, Brooklyn, NY",hours:"Daily 7:30AM-2PM",note:"Stroller-friendly and genuinely good value for NYC.",phone:"(718) 555-0639",website:"parkslopepancakeco.example",gf:false,vegan:true,protein:false},
+  {id:64,name:"Queen City Cakes",category:"Counter diner",city:"Buffalo",state:"NY",lat:42.8933,lon:-78.86,price:1,rating:4.4,value:5,signature:"sponge-candy pancakes",address:"391 Washington St, Buffalo, NY",hours:"Daily 6:30AM-1PM",note:"Buffalo sponge candy folded into the batter.",phone:"(716) 555-0642",website:"queencitycakes.example",gf:true,vegan:false,protein:true},
+  {id:65,name:"Beacon Hill Batter Co.",category:"Brunch spot",city:"Boston",state:"MA",lat:42.33,lon:-71.0567,price:3,rating:4.8,value:3,signature:"ricotta-lemon pancakes",address:"45 Charles St, Boston, MA",hours:"Wed-Sun 8AM-2PM",note:"Pricier, but the lightest pancakes in the city.",phone:"(617) 555-0655",website:"beaconhillbatterco.example",gf:false,vegan:false,protein:true},
+  {id:66,name:"Southie Griddle",category:"Family diner",city:"Boston",state:"MA",lat:42.3667,lon:-71.0733,price:1,rating:4.5,value:5,signature:"buttermilk stack",address:"410 W Broadway, Boston, MA",hours:"Daily 6:30AM-1PM",note:"South Boston counter; cheap, hot, and fast.",phone:"(617) 555-0668",website:"southiegriddle.example",gf:true,vegan:true,protein:true},
+  {id:67,name:"Federal Hill Flapjacks",category:"Indie cafe",city:"Providence",state:"RI",lat:41.7933,lon:-71.44,price:2,rating:4.6,value:4,signature:"ricotta pancakes",address:"204 Atwells Ave, Providence, RI",hours:"Daily 7:30AM-1:30PM",note:"Little Italy charm and a fluffy ricotta stack.",phone:"(401) 555-0671",website:"federalhillflapjacks.example",gf:false,vegan:false,protein:true},
+  {id:68,name:"Casco Bay Griddle",category:"Family diner",city:"Portland",state:"ME",lat:43.67,lon:-70.2367,price:2,rating:4.7,value:5,signature:"wild-blueberry pancakes",address:"58 Fore St, Portland, ME",hours:"Daily 7AM-1PM",note:"Maine wild blueberries; arguably the best value up north.",phone:"(207) 555-0684",website:"cascobaygriddle.example",gf:true,vegan:false,protein:true},
+  {id:69,name:"Green Mountain Hotcakes",category:"Farmhouse kitchen",city:"Burlington",state:"VT",lat:44.4567,lon:-73.2033,price:2,rating:4.7,value:5,signature:"real-maple buttermilk stacks",address:"115 Church St, Burlington, VT",hours:"Daily 7AM-1:30PM",note:"Grade-A Vermont maple poured without limits.",phone:"(802) 555-0697",website:"greenmountainhotcakes.example",gf:false,vegan:true,protein:true},
+  {id:70,name:"Cornfield Cakes",category:"Farm diner",city:"Des Moines",state:"IA",lat:41.6033,lon:-93.63,price:1,rating:4.4,value:5,signature:"sweetcorn pancakes",address:"420 E Locust St, Des Moines, IA",hours:"Daily 6:30AM-1PM",note:"Iowa sweetcorn folded in; a true farm breakfast.",phone:"(515) 555-0700",website:"cornfieldcakes.example",gf:true,vegan:false,protein:false},
+  {id:71,name:"Heartland Griddle",category:"Counter diner",city:"Omaha",state:"NE",lat:41.24,lon:-95.9567,price:1,rating:4.4,value:5,signature:"buttermilk stack",address:"1110 Howard St, Omaha, NE",hours:"Daily 6:30AM-1PM",note:"Old Market counter with a fair, filling stack.",phone:"(402) 555-0713",website:"heartlandgriddle.example",gf:false,vegan:false,protein:true},
 ];
 
 /* America's Top 10 — real, independent (non-franchise) pancake institutions */
 const TOP10 = [
-  {rank:1,name:"Pancake Pantry",city:"Nashville",state:"TN",lat:36.135,lon:-86.799,since:"1961",rating:4.6,signature:"sweet-potato pancakes",claim:"A Nashville institution since 1961, famous for sweet-potato pancakes and lines down the block.",website:"thepancakepantry.com"},
-  {rank:2,name:"Lou Mitchell's",city:"Chicago",state:"IL",lat:41.878,lon:-87.642,since:"1923",rating:4.5,signature:"\"meltaway\" pancakes",claim:"Open since 1923 at the start of Route 66; free donut holes and a near-century of perfected recipes.",website:"loumitchells.com"},
-  {rank:3,name:"Magnolia Pancake Haus",city:"San Antonio",state:"TX",lat:29.553,lon:-98.564,since:null,rating:4.7,signature:"Texas-pecan buttermilk stacks",claim:"A no-reservations San Antonio favorite known for buttermilk biscuits and pecan pancakes.",website:"magnoliapancakehaus.com"},
-  {rank:4,name:"The Griddle Cafe",city:"Los Angeles",state:"CA",lat:34.098,lon:-118.328,since:null,rating:4.5,signature:"oversized specialty pancakes",claim:"A Hollywood icon for towering, decadent specialty pancakes the size of the plate.",website:""},
-  {rank:5,name:"Clinton St. Baking Co.",city:"New York",state:"NY",lat:40.721,lon:-73.984,since:"2001",rating:4.6,signature:"blueberry pancakes, maple butter",claim:"Lower East Side bakery whose blueberry pancakes with warm maple butter are NYC legend.",website:"clintonstreetbaking.com"},
-  {rank:6,name:"Al's Breakfast",city:"Minneapolis",state:"MN",lat:44.981,lon:-93.236,since:"1950",rating:4.7,signature:"counter-flipped buttermilk cakes",claim:"A 14-stool Dinkytown counter since 1950 — tiny, cash-only, and fiercely beloved.",website:""},
-  {rank:7,name:"Joey's Pancake House",city:"Maggie Valley",state:"NC",lat:35.516,lon:-83.103,since:"1966",rating:4.7,signature:"old-fashioned buttermilk stacks",claim:"A Smoky Mountains landmark since 1966, drawing devoted crowds to a tiny mountain town.",website:""},
-  {rank:8,name:"Kerbey Lane Cafe",city:"Austin",state:"TX",lat:30.305,lon:-97.747,since:"1980",rating:4.5,signature:"gingerbread pancakes",claim:"Austin's 24-hour original since 1980, where gingerbread pancakes taste like the holidays year-round.",website:"kerbeylanecafe.com"},
-  {rank:9,name:"Sears Fine Food",city:"San Francisco",state:"CA",lat:37.789,lon:-122.409,since:"1938",rating:4.4,signature:"18 little Swedish pancakes",claim:"A Union Square classic since 1938, famous for its plate of 18 silver-dollar Swedish pancakes.",website:""},
-  {rank:10,name:"Pamela's Diner",city:"Pittsburgh",state:"PA",lat:40.451,lon:-79.985,since:null,rating:4.6,signature:"crepe-thin hotcakes",claim:"A beloved Pittsburgh diner known for crispy-edged, crepe-style hotcakes (a presidential favorite).",website:"pamelasdiner.com"},
-  {rank:11,name:"Wildberry Pancakes & Cafe",city:"Chicago",state:"IL",lat:41.884,lon:-87.622,since:null,rating:4.6,signature:"harvest grain & nut pancakes",claim:"A sprawling creative pancake menu that draws weekend lines along Millennium Park.",website:"wildberrycafe.com"},
-  {rank:12,name:"Bette's Oceanview Diner",city:"Berkeley",state:"CA",lat:37.871,lon:-122.300,since:"1982",rating:4.5,signature:"oven-puffed soufflé pancake",claim:"A Berkeley brunch landmark famous for its baked, puffy soufflé pancake.",website:"bettesdiner.com"},
-  {rank:13,name:"Mama's on Washington Square",city:"San Francisco",state:"CA",lat:37.800,lon:-122.410,since:"1962",rating:4.6,signature:"M.O.M.'s French toast & pancakes",claim:"A North Beach institution with legendary weekend lines since 1962.",website:"mamas-sf.com"},
-  {rank:14,name:"Bubby's",city:"New York",state:"NY",lat:40.720,lon:-74.009,since:"1990",rating:4.4,signature:"sour-cream pancakes",claim:"A Tribeca mainstay flipping all-American buttermilk and sour-cream pancakes since 1990.",website:"bubbys.com"},
-  {rank:15,name:"The Paramount",city:"Boston",state:"MA",lat:42.358,lon:-71.070,since:"1937",rating:4.5,signature:"banana-walnut pancakes",claim:"A Beacon Hill counter beloved for banana-walnut and chocolate-chip pancakes.",website:"paramountboston.com"},
-  {rank:16,name:"Du-par's",city:"Los Angeles",state:"CA",lat:34.072,lon:-118.361,since:"1938",rating:4.4,signature:"buttermilk hotcakes",claim:"The L.A. Farmers Market original since 1938; its buttermilk hotcakes are a Hollywood classic.",website:"dupars.net"},
-  {rank:17,name:"Mother's Bistro & Bar",city:"Portland",state:"OR",lat:45.521,lon:-122.675,since:"2000",rating:4.5,signature:"wild-blueberry pancakes",claim:"A downtown Portland favorite serving comfort-food breakfasts and crater-light pancakes.",website:"mothersbistro.com"},
-  {rank:18,name:"The Original Hotcake House",city:"Portland",state:"OR",lat:45.502,lon:-122.656,since:null,rating:4.3,signature:"around-the-clock hotcakes",claim:"A 24-hour Portland institution slinging hotcakes at every hour for decades.",website:""},
-  {rank:19,name:"Beth's Cafe",city:"Seattle",state:"WA",lat:47.681,lon:-122.341,since:"1954",rating:4.4,signature:"bottomless pancakes",claim:"Seattle's around-the-clock Aurora dive, famous for huge omelets and bottomless pancakes.",website:"bethscafe.com"},
-  {rank:20,name:"Matt's Big Breakfast",city:"Phoenix",state:"AZ",lat:33.451,lon:-112.066,since:"2004",rating:4.6,signature:"buttermilk hotcakes",claim:"A Phoenix favorite turning simple, quality ingredients into nationally praised breakfasts.",website:"mattsbigbreakfast.com"},
-  {rank:21,name:"Frontier Restaurant",city:"Albuquerque",state:"NM",lat:35.080,lon:-106.620,since:"1971",rating:4.5,signature:"sweet roll & green-chile plates",claim:"An Albuquerque landmark across from UNM since 1971, famous for its sweet roll and green chile.",website:"frontierrestaurant.com"},
-  {rank:22,name:"Loveless Cafe",city:"Nashville",state:"TN",lat:36.060,lon:-86.905,since:"1951",rating:4.5,signature:"Southern breakfast & biscuits",claim:"A Nashville country institution since 1951, beloved for biscuits and Southern breakfast.",website:"lovelesscafe.com"},
-  {rank:23,name:"The Buttermilk Kitchen",city:"Atlanta",state:"GA",lat:33.842,lon:-84.378,since:null,rating:4.6,signature:"seasonal buttermilk pancakes",claim:"A chef-driven Atlanta breakfast spot known for scratch biscuits and seasonal pancakes.",website:"thebuttermilkkitchen.com"},
-  {rank:24,name:"Modern Diner",city:"Pawtucket",state:"RI",lat:41.870,lon:-71.376,since:null,rating:4.5,signature:"custard French toast & jonnycakes",claim:"A 1940s Sterling Streamliner dining car — among the first diners on the National Register.",website:""},
-  {rank:25,name:"Ann Sather",city:"Chicago",state:"IL",lat:41.940,lon:-87.652,since:"1945",rating:4.5,signature:"Swedish pancakes & cinnamon rolls",claim:"A Chicago Swedish diner since 1945, famous for cinnamon rolls and thin Swedish pancakes.",website:"annsather.com"},
+  {rank:1,name:"Pancake Pantry",city:"Nashville",state:"TN",lat:36.135,lon:-86.799,since:"1961",rating:4.6,signature:"sweet-potato pancakes",claim:"A Nashville institution since 1961, famous for sweet-potato pancakes and lines down the block.",website:"thepancakepantry.com",gf:true,vegan:false,protein:true},
+  {rank:2,name:"Lou Mitchell's",city:"Chicago",state:"IL",lat:41.878,lon:-87.642,since:"1923",rating:4.5,signature:"\"meltaway\" pancakes",claim:"Open since 1923 at the start of Route 66; free donut holes and a near-century of perfected recipes.",website:"loumitchells.com",gf:true,vegan:false,protein:true},
+  {rank:3,name:"Magnolia Pancake Haus",city:"San Antonio",state:"TX",lat:29.553,lon:-98.564,since:null,rating:4.7,signature:"Texas-pecan buttermilk stacks",claim:"A no-reservations San Antonio favorite known for buttermilk biscuits and pecan pancakes.",website:"magnoliapancakehaus.com",gf:false,vegan:false,protein:true},
+  {rank:4,name:"The Griddle Cafe",city:"Los Angeles",state:"CA",lat:34.098,lon:-118.328,since:null,rating:4.5,signature:"oversized specialty pancakes",claim:"A Hollywood icon for towering, decadent specialty pancakes the size of the plate.",website:"",gf:true,vegan:true,protein:true},
+  {rank:5,name:"Clinton St. Baking Co.",city:"New York",state:"NY",lat:40.721,lon:-73.984,since:"2001",rating:4.6,signature:"blueberry pancakes, maple butter",claim:"Lower East Side bakery whose blueberry pancakes with warm maple butter are NYC legend.",website:"clintonstreetbaking.com",gf:true,vegan:false,protein:true},
+  {rank:6,name:"Al's Breakfast",city:"Minneapolis",state:"MN",lat:44.981,lon:-93.236,since:"1950",rating:4.7,signature:"counter-flipped buttermilk cakes",claim:"A 14-stool Dinkytown counter since 1950 — tiny, cash-only, and fiercely beloved.",website:"",gf:false,vegan:false,protein:true},
+  {rank:7,name:"Joey's Pancake House",city:"Maggie Valley",state:"NC",lat:35.516,lon:-83.103,since:"1966",rating:4.7,signature:"old-fashioned buttermilk stacks",claim:"A Smoky Mountains landmark since 1966, drawing devoted crowds to a tiny mountain town.",website:"",gf:true,vegan:false,protein:true},
+  {rank:8,name:"Kerbey Lane Cafe",city:"Austin",state:"TX",lat:30.305,lon:-97.747,since:"1980",rating:4.5,signature:"gingerbread pancakes",claim:"Austin's 24-hour original since 1980, where gingerbread pancakes taste like the holidays year-round.",website:"kerbeylanecafe.com",gf:true,vegan:true,protein:true},
+  {rank:9,name:"Sears Fine Food",city:"San Francisco",state:"CA",lat:37.789,lon:-122.409,since:"1938",rating:4.4,signature:"18 little Swedish pancakes",claim:"A Union Square classic since 1938, famous for its plate of 18 silver-dollar Swedish pancakes.",website:"",gf:false,vegan:false,protein:true},
+  {rank:10,name:"Pamela's Diner",city:"Pittsburgh",state:"PA",lat:40.451,lon:-79.985,since:null,rating:4.6,signature:"crepe-thin hotcakes",claim:"A beloved Pittsburgh diner known for crispy-edged, crepe-style hotcakes (a presidential favorite).",website:"pamelasdiner.com",gf:true,vegan:false,protein:true},
+  {rank:11,name:"Wildberry Pancakes & Cafe",city:"Chicago",state:"IL",lat:41.884,lon:-87.622,since:null,rating:4.6,signature:"harvest grain & nut pancakes",claim:"A sprawling creative pancake menu that draws weekend lines along Millennium Park.",website:"wildberrycafe.com",gf:true,vegan:false,protein:true},
+  {rank:12,name:"Bette's Oceanview Diner",city:"Berkeley",state:"CA",lat:37.871,lon:-122.300,since:"1982",rating:4.5,signature:"oven-puffed soufflé pancake",claim:"A Berkeley brunch landmark famous for its baked, puffy soufflé pancake.",website:"bettesdiner.com",gf:false,vegan:true,protein:true},
+  {rank:13,name:"Mama's on Washington Square",city:"San Francisco",state:"CA",lat:37.800,lon:-122.410,since:"1962",rating:4.6,signature:"M.O.M.'s French toast & pancakes",claim:"A North Beach institution with legendary weekend lines since 1962.",website:"mamas-sf.com",gf:true,vegan:false,protein:true},
+  {rank:14,name:"Bubby's",city:"New York",state:"NY",lat:40.720,lon:-74.009,since:"1990",rating:4.4,signature:"sour-cream pancakes",claim:"A Tribeca mainstay flipping all-American buttermilk and sour-cream pancakes since 1990.",website:"bubbys.com",gf:true,vegan:false,protein:true},
+  {rank:15,name:"The Paramount",city:"Boston",state:"MA",lat:42.358,lon:-71.070,since:"1937",rating:4.5,signature:"banana-walnut pancakes",claim:"A Beacon Hill counter beloved for banana-walnut and chocolate-chip pancakes.",website:"paramountboston.com",gf:false,vegan:false,protein:true},
+  {rank:16,name:"Du-par's",city:"Los Angeles",state:"CA",lat:34.072,lon:-118.361,since:"1938",rating:4.4,signature:"buttermilk hotcakes",claim:"The L.A. Farmers Market original since 1938; its buttermilk hotcakes are a Hollywood classic.",website:"dupars.net",gf:true,vegan:true,protein:true},
+  {rank:17,name:"Mother's Bistro & Bar",city:"Portland",state:"OR",lat:45.521,lon:-122.675,since:"2000",rating:4.5,signature:"wild-blueberry pancakes",claim:"A downtown Portland favorite serving comfort-food breakfasts and crater-light pancakes.",website:"mothersbistro.com",gf:true,vegan:false,protein:true},
+  {rank:18,name:"The Original Hotcake House",city:"Portland",state:"OR",lat:45.502,lon:-122.656,since:null,rating:4.3,signature:"around-the-clock hotcakes",claim:"A 24-hour Portland institution slinging hotcakes at every hour for decades.",website:"",gf:false,vegan:false,protein:true},
+  {rank:19,name:"Beth's Cafe",city:"Seattle",state:"WA",lat:47.681,lon:-122.341,since:"1954",rating:4.4,signature:"bottomless pancakes",claim:"Seattle's around-the-clock Aurora dive, famous for huge omelets and bottomless pancakes.",website:"bethscafe.com",gf:true,vegan:false,protein:true},
+  {rank:20,name:"Matt's Big Breakfast",city:"Phoenix",state:"AZ",lat:33.451,lon:-112.066,since:"2004",rating:4.6,signature:"buttermilk hotcakes",claim:"A Phoenix favorite turning simple, quality ingredients into nationally praised breakfasts.",website:"mattsbigbreakfast.com",gf:true,vegan:true,protein:true},
+  {rank:21,name:"Frontier Restaurant",city:"Albuquerque",state:"NM",lat:35.080,lon:-106.620,since:"1971",rating:4.5,signature:"sweet roll & green-chile plates",claim:"An Albuquerque landmark across from UNM since 1971, famous for its sweet roll and green chile.",website:"frontierrestaurant.com",gf:false,vegan:false,protein:true},
+  {rank:22,name:"Loveless Cafe",city:"Nashville",state:"TN",lat:36.060,lon:-86.905,since:"1951",rating:4.5,signature:"Southern breakfast & biscuits",claim:"A Nashville country institution since 1951, beloved for biscuits and Southern breakfast.",website:"lovelesscafe.com",gf:true,vegan:false,protein:true},
+  {rank:23,name:"The Buttermilk Kitchen",city:"Atlanta",state:"GA",lat:33.842,lon:-84.378,since:null,rating:4.6,signature:"seasonal buttermilk pancakes",claim:"A chef-driven Atlanta breakfast spot known for scratch biscuits and seasonal pancakes.",website:"thebuttermilkkitchen.com",gf:true,vegan:false,protein:true},
+  {rank:24,name:"Modern Diner",city:"Pawtucket",state:"RI",lat:41.870,lon:-71.376,since:null,rating:4.5,signature:"custard French toast & jonnycakes",claim:"A 1940s Sterling Streamliner dining car — among the first diners on the National Register.",website:"",gf:false,vegan:true,protein:true},
+  {rank:25,name:"Ann Sather",city:"Chicago",state:"IL",lat:41.940,lon:-87.652,since:"1945",rating:4.5,signature:"Swedish pancakes & cinnamon rolls",claim:"A Chicago Swedish diner since 1945, famous for cinnamon rolls and thin Swedish pancakes.",website:"annsather.com",gf:true,vegan:false,protein:true},
 ];
 
 const CITIES = [
@@ -626,7 +645,7 @@ export default function FlapjackFinder() {
   const [cause, setCause] = useState(null);
   const [format, setFormat] = useState(null);
   const [maxDist, setMaxDist] = useState(1500);
-  const [diet, setDiet] = useState({ gf:false, vegan:false });
+  const [diet, setDiet] = useState({ gf:false, vegan:false, protein:false });
   const [when, setWhen] = useState("all");
   const [extra, setExtra] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -655,6 +674,7 @@ export default function FlapjackFinder() {
       if (format && e.format !== format) return false;
       if (diet.gf && !e.gf) return false;
       if (diet.vegan && !e.vegan) return false;
+      if (diet.protein && !e.protein) return false;
       if (userLoc && e.dist > maxDist) return false;
       if (when !== "all") {
         const days = (new Date(e.date) - new Date("2026-06-19")) / 86400000;
@@ -672,13 +692,16 @@ export default function FlapjackFinder() {
       .filter((h) => {
         if (query && !(h.name + h.city + h.state + h.category).toLowerCase().includes(query.toLowerCase())) return false;
         if (userLoc && h.dist > maxDist) return false;
+        if (diet.gf && !h.gf) return false;
+        if (diet.vegan && !h.vegan) return false;
+        if (diet.protein && !h.protein) return false;
         return true;
       });
-  }, [userLoc, query, maxDist]);
+  }, [userLoc, query, maxDist, diet]);
 
-  const activeFilters = query || cause || format || diet.gf || diet.vegan || when !== "all";
+  const activeFilters = query || cause || format || diet.gf || diet.vegan || diet.protein || when !== "all";
   function clearAll() { setQuery(""); setCause(null); setFormat(null);
-    setDiet({gf:false,vegan:false}); setWhen("all"); setMaxDist(1500); }
+    setDiet({gf:false,vegan:false,protein:false}); setWhen("all"); setMaxDist(1500); }
 
   return (
     <div className="ff">
@@ -851,12 +874,14 @@ export default function FlapjackFinder() {
             ))}
           </div>
 
-          <div className="ff-flabel">Dietary</div>
+          <div className="ff-flabel">Dietary &amp; options</div>
           <div className="ff-chips">
             <button className="ff-chip" data-on={diet.gf} onClick={()=>setDiet(d=>({...d,gf:!d.gf}))}>
               <Wheat size={13}/> Gluten-free</button>
             <button className="ff-chip" data-on={diet.vegan} onClick={()=>setDiet(d=>({...d,vegan:!d.vegan}))}>
               <Leaf size={13}/> Vegan</button>
+            <button className="ff-chip" data-on={diet.protein} onClick={()=>setDiet(d=>({...d,protein:!d.protein}))}>
+              <Egg size={13}/> High-protein</button>
           </div>
 
           {activeFilters && (
@@ -905,6 +930,7 @@ export default function FlapjackFinder() {
                 <div className="ff-tags">
                   {e.gf && <span className="ff-tag"><Wheat size={11}/> GF</span>}
                   {e.vegan && <span className="ff-tag"><Leaf size={11}/> Vegan</span>}
+                  {e.protein && <span className="ff-tag"><Egg size={11}/> Protein</span>}
                   {e.source==="submitted" && e.verified===false && <span className="ff-tag">Pending review</span>}
                 </div>
                 <div className="ff-tk-foot">
@@ -917,7 +943,8 @@ export default function FlapjackFinder() {
             ))}
           </div>
 
-          <PancakeHouses userLoc={userLoc} locLabel={locLabel} />
+          <LocalTop10 userLoc={userLoc} locLabel={locLabel} onNearMe={findNearMe} diet={diet} />
+          <PancakeHouses userLoc={userLoc} locLabel={locLabel} diet={diet} />
         </section>
       </main>
 
@@ -1141,7 +1168,7 @@ const CHECKLIST = {
 
 function ListEventModal({ onClose, onSubmit }) {
   const [f, setF] = useState({ name:"", org:"", cause:CAUSES[0], format:FORMATS[0],
-    city:"", state:"", date:"", start:"8:00 AM", price:"8", link:"", menu:"", gf:false, vegan:false,
+    city:"", state:"", date:"", start:"8:00 AM", price:"8", link:"", menu:"", gf:false, vegan:false, protein:false,
     phone:"", email:"" });
   const [guests, setGuests] = useState(120);
   const [perGuest, setPerGuest] = useState(3);
@@ -1184,7 +1211,7 @@ function ListEventModal({ onClose, onSubmit }) {
       city:f.city, state:f.state||"US",
       lat: city?city.lat:39.5+(Math.random()*6-3), lon: city?city.lon:-98+(Math.random()*16-8),
       date:f.date||"2026-07-15", start:f.start, end:"11:00 AM", price:+f.price||0,
-      format:f.format, gf:f.gf, vegan:f.vegan, menu:f.menu||"Pancakes, syrup, sausage & coffee.",
+      format:f.format, gf:f.gf, vegan:f.vegan, protein:f.protein, menu:f.menu||"Pancakes, syrup, sausage & coffee.",
       source:"submitted", verified:false, goal: guests*(+f.price||5)*1.4, raised:0, link:f.link||"#",
       phone:f.phone||"", email:f.email||"", website:f.link||"",
     });
@@ -1239,6 +1266,8 @@ function ListEventModal({ onClose, onSubmit }) {
                 <input type="checkbox" checked={f.gf} onChange={(e)=>set("gf",e.target.checked)} /> Gluten-free</label>
               <label className="ff-check" style={{cursor:"pointer"}}>
                 <input type="checkbox" checked={f.vegan} onChange={(e)=>set("vegan",e.target.checked)} /> Vegan</label>
+              <label className="ff-check" style={{cursor:"pointer"}}>
+                <input type="checkbox" checked={f.protein} onChange={(e)=>set("protein",e.target.checked)} /> High-protein</label>
             </div></div>
 
           <div className="ff-sect"><Flame size={16}/> Supplies &amp; cost estimate</div>
@@ -1296,20 +1325,22 @@ function ListEventModal({ onClose, onSubmit }) {
 }
 
 /* ----------------------------- pancake houses (no-fundraiser fallback) ----------------------------- */
-function PancakeHouses({ userLoc, locLabel }) {
+function PancakeHouses({ userLoc, locLabel, diet = {} }) {
   const [seed, setSeed] = useState(1);
   const [open, setOpen] = useState(null);
 
   const list = useMemo(() => {
-    const l = HOUSES.map((h) => {
-      const r = Math.abs(Math.sin(h.id * 12.9898 + seed * 4.1414));
-      return { ...h, dist: userLoc ? haversine(userLoc, h) : null,
-        openNow: h.hours.includes("24") ? true : r > 0.2,
-        wait: 5 + Math.round(r * 22) };
-    });
+    const l = HOUSES
+      .filter((h) => (!diet.gf || h.gf) && (!diet.vegan || h.vegan) && (!diet.protein || h.protein))
+      .map((h) => {
+        const r = Math.abs(Math.sin(h.id * 12.9898 + seed * 4.1414));
+        return { ...h, dist: userLoc ? haversine(userLoc, h) : null,
+          openNow: h.hours.includes("24") ? true : r > 0.2,
+          wait: 5 + Math.round(r * 22) };
+      });
     l.sort((a, b) => userLoc ? a.dist - b.dist : (b.value - a.value) || (b.rating - a.rating));
     return l;
-  }, [userLoc, seed]);
+  }, [userLoc, seed, diet.gf, diet.vegan, diet.protein]);
 
   const shown = list.slice(0, 12);
 
@@ -1347,7 +1378,7 @@ function PancakeHouses({ userLoc, locLabel }) {
                     {h.name}
                     {h.id === bestId && <span className="bv">Top value</span>}
                   </span>
-                  <span className="ff-h-sig">Known for {h.signature}</span>
+                  <span className="ff-h-sig">Known for {h.signature}{[h.gf&&"GF",h.vegan&&"Vegan",h.protein&&"Protein"].filter(Boolean).length?` · ${[h.gf&&"GF",h.vegan&&"Vegan",h.protein&&"Protein"].filter(Boolean).join(" · ")}`:""}</span>
                 </span>
                 <span className="ff-h-meta">
                   <span className="ff-h-price">{"$".repeat(h.price)}</span>
@@ -1410,6 +1441,7 @@ function fundPopup(e) {
     <div class="ffpop-meta">${esc(fmtDate(e.date))} · ${esc(e.start)}</div>
     <div class="ffpop-meta">${esc(e.city)}, ${esc(e.state)}${e.dist != null ? " · " + e.dist + " mi" : ""}</div>
     <div class="ffpop-meta">${e.price ? esc(money(e.price)) + " / plate" : "Free"} · ${esc(e.format)}</div>
+    ${[e.gf && "Gluten-free", e.vegan && "Vegan", e.protein && "High-protein"].filter(Boolean).length ? `<div class="ffpop-meta">🍽 ${[e.gf && "Gluten-free", e.vegan && "Vegan", e.protein && "High-protein"].filter(Boolean).join(" · ")}</div>` : ""}
     ${e.phone ? `<div class="ffpop-meta">☎ <a href="tel:${tel}">${esc(e.phone)}</a></div>` : ""}
     <button class="ffpop-btn" data-id="${esc(e.id)}">View full details</button>
   </div>`;
@@ -1423,6 +1455,7 @@ function housePopup(h) {
     <div class="ffpop-meta">${"$".repeat(h.price)} · ${h.rating.toFixed(1)}★${h.dist != null ? " · " + h.dist + " mi" : ""}</div>
     <div class="ffpop-meta">${esc(h.city)}, ${esc(h.state)} · ${esc(h.hours)}</div>
     <div class="ffpop-meta">Known for ${esc(h.signature)}</div>
+    ${[h.gf && "Gluten-free", h.vegan && "Vegan", h.protein && "High-protein"].filter(Boolean).length ? `<div class="ffpop-meta">🍽 ${[h.gf && "Gluten-free", h.vegan && "Vegan", h.protein && "High-protein"].filter(Boolean).join(" · ")}</div>` : ""}
     ${h.phone ? `<div class="ffpop-meta">☎ <a href="tel:${tel}">${esc(h.phone)}</a></div>` : ""}
     ${h.website ? `<div class="ffpop-meta">🌐 ${esc(h.website)}</div>` : ""}
   </div>`;
@@ -1668,6 +1701,64 @@ function PolicyModal({ onClose }) {
             onClick={onClose}>Got it</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ----------------------------- local Top 10 (within 50 mi, 4.5★+) ----------------------------- */
+function LocalTop10({ userLoc, locLabel, onNearMe, diet = {} }) {
+  const pool = useMemo(() => {
+    const houses = HOUSES.map((h) => ({ key: "h" + h.id, name: h.name, city: h.city, state: h.state,
+      lat: h.lat, lon: h.lon, rating: h.rating, price: h.price, signature: h.signature,
+      gf: h.gf, vegan: h.vegan, protein: h.protein }));
+    const legends = TOP10.map((t) => ({ key: "t" + t.rank, name: t.name, city: t.city, state: t.state,
+      lat: t.lat, lon: t.lon, rating: t.rating, price: null, signature: t.signature, legend: true,
+      gf: t.gf, vegan: t.vegan, protein: t.protein }));
+    return [...legends, ...houses];
+  }, []);
+
+  const list = useMemo(() => {
+    if (!userLoc) return [];
+    const seen = new Set();
+    return pool
+      .map((p) => ({ ...p, dist: haversine(userLoc, p) }))
+      .filter((p) => p.dist <= 50 && p.rating >= 4.5)
+      .filter((p) => (!diet.gf || p.gf) && (!diet.vegan || p.vegan) && (!diet.protein || p.protein))
+      .sort((a, b) => (b.rating - a.rating) || (a.dist - b.dist))
+      .filter((p) => { const k = p.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+      .slice(0, 10);
+  }, [pool, userLoc, diet.gf, diet.vegan, diet.protein]);
+
+  return (
+    <div className="ff-local">
+      <div className="ff-local-bar">
+        <b>Top 10 within 50 miles{userLoc ? ` of ${locLabel}` : ""}</b>
+        <span className="meta">4.5★ &amp; up · independent only</span>
+      </div>
+
+      {!userLoc ? (
+        <div className="ff-local-cta">
+          <p>Share your location to see the highest-rated independent pancake houses — 4.5 stars and up — within 50 miles of you.</p>
+          <button className="btn btn-pri btn-sm" onClick={onNearMe}><Crosshair size={14} /> Use my location</button>
+        </div>
+      ) : list.length === 0 ? (
+        <div className="ff-local-empty">No 4.5★+ independent pancake houses within 50 miles yet — browse the full list below, or widen your search.</div>
+      ) : (
+        list.map((p, i) => (
+          <div className="ff-local-row" key={p.key}>
+            <span className="ff-local-no">{i + 1}</span>
+            <span className="ff-local-mid">
+              <span className="ff-local-name">{p.name}{p.legend && <FlagMini size={13} />}</span>
+              <span className="ff-local-sub">{p.city}, {p.state} · {p.signature}</span>
+            </span>
+            <span className="ff-local-meta">
+              <span className="ff-local-rate">{p.rating.toFixed(1)}★</span>
+              {p.price && <span>{"$".repeat(p.price)}</span>}
+              <span>{p.dist} mi</span>
+            </span>
+          </div>
+        ))
+      )}
     </div>
   );
 }
